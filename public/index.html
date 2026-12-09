@@ -39,9 +39,11 @@
     </div>
     <form class="controls" id="filters">
       <label>Team <select name="team" id="team"><option value="all">All teams</option></select></label>
+      <label>Planned release date <input type="date" name="releaseDate"></label>
     </form>
   </header>
   <p class="banner"><strong>Training only:</strong> synthetic services, people, and deployments. Nothing here approves, blocks, or performs a real deployment.</p>
+  <div id="change-freeze" role="status"></div>
   <p id="error" role="alert"></p>
 
   <section class="cards" aria-label="Summary">
@@ -66,7 +68,7 @@
   <section class="panel" aria-labelledby="services-title">
     <h2 id="services-title">Services</h2>
     <div style="overflow-x:auto"><table>
-      <thead><tr><th scope="col">Service</th><th scope="col">Team</th><th scope="col">Tier</th><th scope="col">Deploys</th><th scope="col">Last deploy</th><th scope="col">Last result</th></tr></thead>
+      <thead><tr><th scope="col">Service</th><th scope="col">Team</th><th scope="col">Tier</th><th scope="col">Deploys</th><th scope="col">Last deploy</th><th scope="col">Last result</th><th scope="col">Release status</th></tr></thead>
       <tbody id="services"></tbody>
     </table></div>
   </section>
@@ -139,6 +141,10 @@
 
   function render(data) {
     byId("as-of").textContent = `Data as of ${new Date(`${data.asOf}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })} · last 14 days`;
+    const { active, name, start, end } = data.changeFreeze;
+    const freezeBanner = byId("change-freeze");
+    if (active) freezeBanner.replaceChildren(element("p", `${name}: ${start} to ${end}`, "banner"));
+    else freezeBanner.replaceChildren();
     const select = byId("team");
     if (select.options.length === 1) {
       for (const team of data.teams) select.append(new Option(team.name, team.id));
@@ -157,8 +163,10 @@
       tier.append(pill(service.tier));
       const result = element("td");
       result.append(pill(service.lastStatus));
+      const release = element("td");
+      release.append(pill(service.releaseStatus));
       row.append(name, element("td", service.team), tier, element("td", String(service.deploys)),
-        element("td", service.lastDeploy ? formatDate(service.lastDeploy) : "none"), result);
+        element("td", service.lastDeploy ? formatDate(service.lastDeploy) : "none"), result, release);
       return row;
     }));
 
@@ -179,6 +187,7 @@
     error.textContent = "";
     const params = new URLSearchParams(new FormData(byId("filters")));
     if (params.get("team") === "all") params.delete("team");
+    if (params.get("releaseDate") === "") params.delete("releaseDate");
     try {
       const response = await fetch(`/api/dashboard?${params}`);
       const value = await response.json();

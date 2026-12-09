@@ -16,6 +16,17 @@ function dayRange(endDate, count) {
   return days;
 }
 
+function validateReleaseDate(value) {
+  const message = "Release date must be a real calendar date in YYYY-MM-DD form.";
+  if (typeof value !== "string" || value.length !== 10 || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000-")) {
+    throw new ValidationError(message);
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new ValidationError(message);
+  }
+}
+
 export function buildDashboard(options = {}) {
   if (!options || typeof options !== "object" || Array.isArray(options)) {
     throw new ValidationError("Provide dashboard options as an object.");
@@ -24,6 +35,9 @@ export function buildDashboard(options = {}) {
   if (team !== "all" && !data.teams.some((known) => known.id === team)) {
     throw new ValidationError("Team must be all or a known team id.");
   }
+  const releaseDate = Object.hasOwn(options, "releaseDate") ? options.releaseDate : data.asOf;
+  validateReleaseDate(releaseDate);
+  const freeze = data.freezeWindows.find(({ start, end }) => start <= releaseDate && releaseDate <= end);
 
   const teamNames = Object.fromEntries(data.teams.map(({ id, name }) => [id, name]));
   const services = data.services.filter((service) => team === "all" || service.team === team);
@@ -43,6 +57,8 @@ export function buildDashboard(options = {}) {
 
   return {
     asOf: data.asOf,
+    releaseDate,
+    changeFreeze: freeze ? { active: true, name: freeze.name, start: freeze.start, end: freeze.end } : { active: false },
     team,
     teams: data.teams,
     summary: {
@@ -55,6 +71,9 @@ export function buildDashboard(options = {}) {
     services: services.map((service) => {
       const history = deploys.filter((deploy) => deploy.service === service.id);
       const last = history.at(-1);
+      let releaseStatus = "ready";
+      if (freeze && service.tier === "critical") releaseStatus = "frozen";
+      else if (!service.rollbackPlan) releaseStatus = "needs-rollback-plan";
       return {
         id: service.id,
         name: service.name,
@@ -62,7 +81,8 @@ export function buildDashboard(options = {}) {
         tier: service.tier,
         deploys: history.length,
         lastDeploy: last?.date ?? null,
-        lastStatus: last?.status ?? null
+        lastStatus: last?.status ?? null,
+        releaseStatus
       };
     }),
     recentDeploys: deploys.slice(-RECENT_LIMIT).reverse().map((deploy) => ({
