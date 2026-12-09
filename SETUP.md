@@ -28,10 +28,18 @@ Only loopback is bound, so do not treat this as a publicly deployable service.
 | File | How it is configured / what it does |
 |---|---|
 | `package.json`, `package-lock.json` | ES modules; Node 24+; deterministic empty dependency tree. `verify` runs syntax/JSON checks and the test runner. |
-| `src/server.js` | Built-in Node HTTP server; serves `/`, `GET /health`, and `GET /api/dashboard`. Accepts only known query parameters, each once. Returns explicit 400/404/405 errors. |
+| `src/server.js` | Built-in Node HTTP server; serves `/`, `/governance`, `GET /health`, `GET /api/dashboard`, and `GET /api/governance`. Accepts only known query parameters, each once (`/api/governance` accepts none). Returns explicit 400/404/405 errors. |
 | `src/dashboard.js` | Builds summary cards, daily chart series, services, and recent deploys from the data file. Validates the optional `team` filter with `ValidationError`. |
 | `src/delivery-data.json` | Synthetic, deterministic data: 3 teams, 6 services, 50 deploys (Nov 28 to Dec 11, 2026), a holiday freeze window, and per-service rollback-plan flags. The last two are unused until the live feature. One deploy note contains markup to demonstrate safe rendering. |
 | `public/index.html` | Accessible dashboard: team filter, stat cards, hand-built SVG chart, services table, recent-deploys feed. Renders only with DOM APIs and `textContent`. No remote scripts or telemetry. |
+| `src/governance.js`, `src/governance-data.json` | Governance summary for `/governance`: synthetic org usage, budgets, agent-vs-human PR trend, and audit events, plus metrics read from this repo's inventory and exception register. |
+| `public/governance.html` | Governance metrics page; every panel is labelled "synthetic org" or "this repo". DOM APIs and `textContent` only. |
+| `governance/agent-inventory.json` | Inventory of every instruction, agent, skill, hook, and agent tool: owner, tools, data, network, credentials, risk, review interval. |
+| `governance/exceptions.json` | Policy exception register; CI rejects active exceptions that are self-approved, unowned, uncompensated, over 90 days, or expired. |
+| `governance/rulesets/*.json` | Export of the `Governed main` ruleset and an organization-ready variant with a `merge_queue` rule. Not applied automatically. |
+| `tools/policy-checks.mjs` | Policy-as-code checks used by tests and the report: inventory, CODEOWNERS coverage, workflow permissions, SHA pinning, `merge_group`. |
+| `tools/governance-report.mjs` | `npm run governance:report`: read-only `gh api` comparison of live settings with the governance goals. Add `--json` or `--strict`. |
+| `test/governance.test.js` | Inventory, ownership, workflow, exception, metrics, and live-report rule tests. |
 | `test/dashboard.test.js` | Dashboard summary, filter, and invalid-option regression cases. |
 | `test/server.test.js` | Real localhost HTTP tests on an ephemeral port. |
 | `test/integrations.test.js` | MCP protocol/tool behavior and metadata-only hook logging. |
@@ -128,9 +136,11 @@ none of these controls just because the files exist.
 | Default branch | `main`. |
 | Actions default token | Read-only; workflows cannot approve PRs. |
 | Pages | GitHub Actions source; docs-only artifact; HTTPS. |
-| Main ruleset | `Governed main`, active, target default branch; no bypass actors; block deletion/force-push; PR required; stale approvals dismissed; CODEOWNER review; one human approval; conversations resolved; `verify` and `CodeQL` required and branch up to date. |
+| Main ruleset | `Governed main`, active, target default branch; intended to have no bypass actors (on 2026-12-09 the live ruleset listed one, `@beardofedu` always, so the report shows a GAP); block deletion/force-push; PR required; stale approvals dismissed; CODEOWNER review; one human approval; conversations resolved; `verify` and `CodeQL` required and branch up to date. |
 | CODEOWNERS | `.github/CODEOWNERS` names `@beardofedu`; forks must name an eligible owner with write access. |
-| Release environment | `production-demo`; required reviewer `@beardofedu`; custom branch policy `main`; no secrets. |
+| Release environment | `production-demo`; required reviewer `@beardofedu`; custom branch policy `main`; administrators cannot bypass; no secrets. |
+| Merge queue | Not available to personal-account repositories. `ci.yml` and `codeql.yml` already run on `merge_group`; import `governance/rulesets/governed-main-merge-queue.json` in an organization-owned copy. |
+| Copilot code review rule | The live ruleset also requests Copilot review on push. It is advisory and does not count as the required approval. |
 | Solo review caveat | Self-review is allowed for the release interaction demo. This is **not separation of duties**. Use another reviewer and prevent self-review to demonstrate that property. A PR author still cannot approve their own PR. |
 | Copilot entitlement/policies | Depend on the presenting account and organization; no enterprise policy is changed by this kit. |
 | MCP | No hosted external connector configured. Optional local catalog only. |
@@ -144,6 +154,9 @@ eligible reviewers are available.
 
 These commands read settings only. They require a signed-in GitHub CLI account
 with appropriate access; they do not enable or modify a control.
+
+The quickest check is `npm run governance:report`, which reads the same settings
+and prints PASS, GAP, INFO, or UNKNOWN per governance goal. The raw commands:
 
 ```bash
 gh repo view beardofedu/copilot-governance-sdlc-demo \
@@ -184,6 +197,8 @@ a separate environment from the production-demo rehearsal.
 |---|---|
 | `docs/index.html` | Full presenter script, prompts, pacing, expected results, fallback routes, and close. |
 | `docs/demo-change.md` | Bounded live feature and first failing test. |
+| `docs/coverage.md` | The twelve governance goals mapped to runbook sections, files, and live or walkthrough mode. |
+| `docs/governance-layers.md`, `agent-config-ownership.md`, `merge-queue.md`, `least-privilege.md`, `audit-and-exceptions.md`, `metrics.md`, `maturity.md` | One reference per goal area, each with demo steps and sources. |
 | `docs/control-map.md` | Guidance versus enforcement, owners, evidence, limitations. |
 | `docs/evidence-template.md` | Actual revision/run/review evidence, not assumed success. |
 | `docs/exception-template.md` | Time-bound exception tabletop; does not grant a bypass. |

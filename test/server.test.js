@@ -26,4 +26,11 @@ test("HTTP service exposes the UI, validates queries, and returns dashboard data
   assert.equal((await all.json()).summary.deploys, 50);
   const team = await (await fetch(`${url}/api/dashboard?team=platform`)).json();
   assert.equal(team.summary.services, 2);
+  const governancePage = await fetch(`${url}/governance`);
+  assert.equal(governancePage.status, 200);
+  assert.match(await governancePage.text(), /synthetic org/);
+  const governance = await fetch(`${url}/api/governance`);
+  assert.equal(governance.status, 200);
+  assert.ok((await governance.json()).repository.inventory.total > 0);
+  assert.equal((await fetch(`${url}/api/governance?team=payments`)).status, 400);
 });

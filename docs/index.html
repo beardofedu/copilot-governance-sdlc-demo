@@ -35,12 +35,12 @@
 <body>
 <a class="skip" href="#preflight">Skip to runbook</a>
 <header>
-  <p class="eyebrow">Presenter field guide / reviewed December 8, 2026</p>
+  <p class="eyebrow">Presenter field guide / reviewed December 9, 2026</p>
   <h1>One change.<br>The entire governed SDLC.</h1>
   <p class="lead">A practical demonstration of how Copilot instructions, agents, skills, hooks, and MCP fit inside real review and delivery controls. Explicit actions, prompts, talking points, evidence, and fallbacks at every stage.</p>
   <p><a href="https://github.com/beardofedu/copilot-governance-sdlc-demo">Demo repository</a> · <a href="https://beardofedu.github.io/copilot-governance-practices-training/">Training course</a> · <a href="https://beardofedu.github.io/awesome-copilot-governance/">Awesome Copilot Governance</a></p>
   <nav aria-label="Runbook stages">
-    <a href="#how">How to use</a><a href="#preflight">Preflight</a><a href="#story">Story</a><a href="#plan">Plan</a><a href="#customize">Customize</a><a href="#build">Build</a><a href="#verify">Verify</a><a href="#review">Review</a><a href="#release">Release</a><a href="#operate">Operate</a><a href="#optional">Hooks + MCP</a><a href="#reset">Reset</a>
+    <a href="#how">How to use</a><a href="#coverage">12 goals</a><a href="#preflight">Preflight</a><a href="#why">Why</a><a href="#layers">Layers</a><a href="#story">Story</a><a href="#plan">Plan</a><a href="#customize">Customize</a><a href="#ownership">Ownership</a><a href="#build">Build</a><a href="#verify">Verify</a><a href="#review">Review</a><a href="#merge-queue">Merge queue</a><a href="#release">Release</a><a href="#boundaries">Boundaries</a><a href="#operate">Operate</a><a href="#audit">Audit</a><a href="#measure">Measure</a><a href="#optional">Hooks + MCP</a><a href="#maturity">Maturity</a><a href="#reset">Reset</a>
   </nav>
   <p class="callout"><strong>Never blur the boundary:</strong> the dashboard shows synthetic data; its badges do not set GitHub permissions or approve a release. A committed workflow is not an active protection rule. The release job is a rehearsal and deploys nothing. A narrated fallback is not evidence that a live control worked.</p>
 </header>
@@ -80,6 +80,29 @@
     <p><strong>Three habits that keep the demo credible:</strong> (1) Say which surface produced a result: local terminal, Copilot client, hosted Actions, or GitHub settings. (2) Do not describe something you did not observe as if it happened. (3) When the dashboard's status and the live GitHub settings disagree, point out the mismatch rather than hiding it; it is part of the lesson.</p>
   </section>
 
+  <section id="coverage">
+    <p class="eyebrow">Twelve goals, one repository</p><h2>What this demo covers, and where.</h2>
+    <p>The session is built around twelve governance goals. Every goal has a section below and something the audience can see in this repository. "Walkthrough" means you tour settings or files rather than showing a live enforcement result; say which one you are doing.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Goal</th><th>Section</th><th>What the audience sees</th><th>Mode</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>How autonomous agents change risk, scale, and accountability</td><td><a href="#why">Why</a></td><td><code>/governance</code>: agent PR volume, review time, independent-approval rate</td><td>Live page, synthetic data</td></tr>
+        <tr><td>2</td><td>Enterprise, organization, repository, and team governance</td><td><a href="#layers">Layers</a></td><td>Layer matrix mapped to files in this repo</td><td>Walkthrough</td></tr>
+        <tr><td>3</td><td>Copilot policies, available models, and agent access</td><td><a href="#layers">Layers</a></td><td>Policy walkthrough; the client's agent picker and tool list</td><td>Walkthrough (needs an org or enterprise)</td></tr>
+        <tr><td>4</td><td>Custom agents, instructions, skills, tools, MCP</td><td><a href="#plan">Plan</a>, <a href="#customize">Customize</a>, <a href="#optional">Hooks + MCP</a></td><td>Three agent profiles, path instructions, a skill, a hook, a local MCP server</td><td>Live</td></tr>
+        <tr><td>5</td><td>Ownership and approval for agent configuration</td><td><a href="#ownership">Ownership</a></td><td><code>npm test</code> failing for an unregistered agent profile</td><td>Live</td></tr>
+        <tr><td>6</td><td>Rulesets, protected branches, required checks</td><td><a href="#verify">Verify</a>, <a href="#review">Review</a></td><td>Ruleset, merge box, <code>npm run governance:report</code></td><td>Live</td></tr>
+        <tr><td>7</td><td>CODEOWNERS approval and independent review</td><td><a href="#review">Review</a></td><td>Blocked merge box; report findings on bypass actors and self-review</td><td>Live</td></tr>
+        <tr><td>8</td><td>Merge queues and deployment environments</td><td><a href="#merge-queue">Merge queue</a>, <a href="#release">Release</a></td><td><code>merge_group</code> triggers, merge-queue ruleset template, environment approval</td><td>Environment live; queue walkthrough</td></tr>
+        <tr><td>9</td><td>Least privilege, secrets, network</td><td><a href="#boundaries">Boundaries</a></td><td>Workflow permissions, report findings for token, secrets, push protection</td><td>Live settings; network walkthrough</td></tr>
+        <tr><td>10</td><td>Auditing agent activity and policy exceptions</td><td><a href="#audit">Audit</a></td><td>PR timeline, deployment approval, hook log, <code>npm test</code> failing for a self-approved exception</td><td>Live; org audit log walkthrough</td></tr>
+        <tr><td>11</td><td>Costs, agent inventories, governance metrics</td><td><a href="#measure">Measure</a></td><td><code>/governance</code> panels and the report summary</td><td>Live; costs synthetic</td></tr>
+        <tr><td>12</td><td>Maturity recommendations and Q&amp;A</td><td><a href="#maturity">Maturity</a></td><td>Level-up table using this repo's real gaps; Q&amp;A bank</td><td>Discussion</td></tr>
+      </tbody>
+    </table></div>
+    <p>Source documents: <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/coverage.md">coverage matrix</a>, <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/governance-layers.md">layers and policies</a>, <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/agent-config-ownership.md">ownership</a>, <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/merge-queue.md">merge queue</a>, <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/least-privilege.md">least privilege</a>, <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/audit-and-exceptions.md">audit and exceptions</a>, <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/metrics.md">metrics</a>, <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/maturity.md">maturity</a>.</p>
+  </section>
+
   <section id="preflight">
     <p class="eyebrow">Before the room fills</p><h2>Make the happy path boring.</h2>
     <p class="goal"><strong>Goal:</strong> every live step has been rehearsed in the exact client, tenant, and repository you will present from, so nothing on stage is a first attempt.</p>
@@ -104,6 +127,9 @@ npm start
         <li><strong>Confirm the author and reviewer pairing.</strong> Check the base branch's CODEOWNERS and live ruleset for the demo paths: when code-owner approval is required, the PR needs an eligible code owner other than its author, not just any second person. If the author is the sole eligible code owner, plan the blocked-PR fallback rather than bypassing the gate. Separately check that the release approver is a configured <code>production-demo</code> reviewer, has the required access, and is eligible under the environment's self-review setting for the person starting the run. Use a different person to demonstrate separation of duties. Rehearse the fallbacks if eligible reviewers are unavailable.</li>
         <li><strong>Check old demo branches you own.</strong> The Build stage creates <code>demo/change-freeze</code>; <code>git switch -c</code> fails if that branch already exists. Retain any branch holding unfinished work and plan a dated name such as <code>demo/change-freeze-dec09</code>. Delete an old branch only when its work is no longer needed.</li>
         <li><strong>Confirm the baseline is green.</strong> Actions should show a recent passing <em>Verify</em> run and a CodeQL run on <code>main</code>. You will point at these later.</li>
+        <li><strong>Run the governance report.</strong> <code>npm run governance:report</code> reads live settings with your <code>gh</code> login and changes nothing. Note every GAP and INFO line; the Review, Boundaries, Audit, and Maturity sections use them. If a setting changed since the last rehearsal, update your talking points rather than the settings.</li>
+        <li><strong>Cancel stale release runs.</strong> If the report shows a release rehearsal still pending or waiting from an earlier session, cancel it in Actions so the Release stage starts clean.</li>
+        <li><strong>Open <code>/governance</code>.</strong> With <code>npm start</code> running, open <code>http://127.0.0.1:3000/governance</code> and check the panels load. The Why and Measure sections use it.</li>
       </ol>
     </details>
     <details open><summary>Thirty minutes before</summary>
@@ -120,11 +146,68 @@ npm start
       <div class="table-wrap"><table>
         <thead><tr><th>Route</th><th>Pacing</th><th>What to leave out</th></tr></thead>
         <tbody>
-          <tr><td>25-minute course insert</td><td>Story 2m; plan/customize 4m; build 6m; verify/review 6m; release 4m; operate/close 3m.</td><td>Use local implementation, not a long cloud wait. Keep hooks/MCP as a code walkthrough or optional extension.</td></tr>
-          <tr><td>45-minute technical workshop</td><td>Core route plus 10m for hooks/MCP and 10m for participant policy design and questions.</td><td>Do not configure enterprise policies live or introduce real production credentials.</td></tr>
+          <tr><td>25-minute course insert</td><td>Story 2m; plan/customize 4m; build 6m; verify/review 6m; release 4m; operate/close 3m.</td><td>Use local implementation, not a long cloud wait. Mention the twelve goals with the coverage table and point to the modules as follow-up.</td></tr>
+          <tr><td>45-minute technical workshop</td><td>Why 4m; core route 25m; ownership 4m; boundaries 5m; audit 5m; close 2m.</td><td>Do not configure enterprise policies live or introduce real production credentials. Layers, merge queue, and measure become talking points.</td></tr>
+          <tr><td>90-minute full governance session</td><td>Every section in page order, about 75m, plus hooks/MCP 10m and Q&amp;A 5m.</td><td>Covers all twelve goals. Policies, models, merge queue, and the org audit log are walkthroughs unless you present from an organization or enterprise.</td></tr>
           <tr><td>10-minute fallback</td><td>Dashboard tour and the missing view 2m; customization files 2m; tests 2m; ruleset/environment settings 2m; evidence and incident 2m.</td><td>No live code generation required. Label code/settings walkthroughs honestly.</td></tr>
         </tbody>
       </table></div>
+    </details>
+  </section>
+
+  <section id="why">
+    <p class="time">Module A / 4 minutes</p><h2>Why agents change the risk, the scale, and who is accountable.</h2>
+    <p><span class="tag guide">Framing</span> <span class="tag optional">Synthetic data</span></p>
+    <p class="goal"><strong>Goal:</strong> the audience can name three ways agents change development: more actors with real permissions, more volume through the same review path, and accountability that still has to land on a named human.</p>
+    <p class="screen"><strong>Screen setup:</strong> the app's <strong>Governance metrics</strong> page (<code>http://127.0.0.1:3000/governance</code>) and the delivery dashboard in a second tab.</p>
+    <h3>Show / do</h3>
+    <ol class="steps">
+      <li><strong>Ask first:</strong> "Where in your organization can an agent read, write, or deploy today?" Take two answers. Most rooms find they are not sure, which is the point.</li>
+      <li><strong>Risk.</strong> Say an agent is an actor with the permissions of whoever or whatever runs it: it reads code, runs commands, calls tools, and opens pull requests. The risk is not "AI"; it is unbounded access and unclear ownership.</li>
+      <li><strong>Scale.</strong> Open <code>/governance</code>. Point at the purple bars rising from 6 to 34 agent PRs a week while human PRs stay flat. Then point at median review time tripling (3.1 to 9.5 hours) and independent approval dropping to 83%. Say the data is synthetic but the shape is typical.</li>
+      <li><strong>Accountability.</strong> Point at the "Agent PRs merged with independent approval" card. Ask: "Who approved the other 17%?" Explain that the review path did not change; the load on it did.</li>
+      <li><strong>Set up the rest of the session:</strong> "Every control we'll see answers one of three questions: what can the agent touch, what has to happen before its work merges or ships, and how do we prove it afterwards."</li>
+    </ol>
+    <div class="see"><strong>Audience should see:</strong> a page labelled "synthetic org" on every chart, agent PRs overtaking human PRs in the latest week (34 vs 27, 56%), review time rising, and the independent-approval rate falling.</div>
+    <h3>Say</h3>
+    <blockquote>"Agents don't introduce a new kind of risk so much as more actors, more changes, and less time per review. Governance has to hold when the volume triples, and the person accountable for the change is still a human."</blockquote>
+    <p><strong>Why it matters:</strong> most governance failures with agents are capacity failures, not novel attacks: reviewers rubber-stamp because the queue is long, or a bypass becomes routine. Showing scale first makes the later controls feel necessary rather than bureaucratic.</p>
+    <p class="transition"><strong>Transition:</strong> "So who decides what agents can do? That depends on the layer."</p>
+    <details><summary>Fallback</summary><p>If the app is not running, open <code>src/governance-data.json</code> and read the first and last rows of <code>weeks</code>.</p></details>
+    <details><summary>Likely questions</summary>
+      <dl class="qa">
+        <dt>"Are these real numbers?"</dt><dd>No. They are synthetic and labelled. Real equivalents come from your usage metrics and PR data; see the Measure section.</dd>
+        <dt>"Is agent-written code riskier than human code?"</dt><dd>Treat it the same: tests, review, ownership. The difference is volume and the permissions of the identity that runs the agent.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section id="layers">
+    <p class="time">Module B / 6 minutes</p><h2>Governance layers, Copilot policies, models, and agent access.</h2>
+    <p><span class="tag guide">Walkthrough</span> <span class="tag">Repository layer live</span></p>
+    <p class="goal"><strong>Goal:</strong> the audience can place a decision at the right layer (enterprise, organization, repository, team) and knows where Copilot policies, model availability, and agent access are actually set.</p>
+    <p class="screen"><strong>Screen setup:</strong> <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/governance-layers.md"><code>docs/governance-layers.md</code></a>; if you have one, an enterprise or organization Copilot policy page in a separate browser profile (read-only); the Copilot client's agent picker.</p>
+    <h3>Show / do</h3>
+    <ol class="steps">
+      <li><strong>Draw the four layers.</strong> Use the table in <code>docs/governance-layers.md</code>. For each layer, name who decides and one example: enterprise (which features, agents, and models are allowed), organization (defaults, repository enablement), repository (rulesets, CODEOWNERS, environments, agent files), team (review habits and evidence).</li>
+      <li><strong>Copilot policies.</strong> If you have access, open the enterprise <strong>AI controls</strong> tab or the organization's Copilot policies. Show one policy set to "let organizations decide". Explain: when a user gets seats from two organizations in one enterprise that disagree, the least restrictive setting usually applies. Do not change anything.</li>
+      <li><strong>Models.</strong> Open model availability. Say owners can enable or disable individual models for members, and that the list changes. Teach the decision (who approves a model, against what data and cost criteria), not today's menu.</li>
+      <li><strong>Agent access.</strong> Show where Copilot cloud agent is enabled or blocked, then switch to this repository in your client and open the agent picker and tool list. Say the policy decides whether the agent can run here at all; the profile decides which tools it is offered.</li>
+      <li><strong>MCP access.</strong> Say the generally available, recommended way to restrict which MCP servers developers can use is an allowlist in the enterprise's managed settings, and that a registry-based restriction is in public preview.</li>
+      <li><strong>Back to the repository.</strong> Point at <code>.github/</code> and <code>governance/</code>: this is the repository layer, and it is the only layer this personal-account repository can demonstrate live.</li>
+    </ol>
+    <div class="see"><strong>Audience should see:</strong> a four-row layer table, at least one real policy page (or the documented walkthrough if you have no access), and the agent picker showing the three repository profiles.</div>
+    <h3>Say</h3>
+    <blockquote>"Enterprise and organization policies decide who can start agent work and with which models and tools. Repository controls decide what can merge and ship. You need both; neither replaces the other."</blockquote>
+    <p><strong>Why it matters:</strong> teams often try to solve an enterprise question (should cloud agent be available?) with a repository file, or a repository question (who must approve this path?) with an enterprise policy. Putting the decision at the right layer makes it enforceable and gives it an owner.</p>
+    <p class="transition"><strong>Transition:</strong> "Let's follow one change through the repository layer, where we can see every control live."</p>
+    <details><summary>Fallback</summary><p>Without enterprise or organization access, present the walkthrough in <code>docs/governance-layers.md</code> and say it is a walkthrough. Never describe a policy state you did not observe.</p></details>
+    <details><summary>Likely questions</summary>
+      <dl class="qa">
+        <dt>"Can a repository opt out of an enterprise policy?"</dt><dd>No. Enterprise policies set the ceiling. Where the enterprise lets organizations decide, the organization chooses.</dd>
+        <dt>"Should we pin a model in the repository?"</dt><dd>Model availability is an enterprise or organization decision. This repository pins none and teaches the approval decision instead.</dd>
+        <dt>"Where do we restrict MCP servers?"</dt><dd>Enterprise MCP allowlist for client use, plus the repository inventory and CODEOWNERS review for servers committed here.</dd>
+      </dl>
     </details>
   </section>
 
@@ -233,13 +316,45 @@ Do not implement. Distinguish application policy from GitHub enforcement.</code>
     <p><strong>Ask:</strong> "If the instruction says not to merge but the identity can merge, where is the real boundary?" Answer: execution permissions and active platform controls, not the sentence.</p>
     <div class="see"><strong>Audience should see:</strong> four short, readable files, each with one highlighted line, and a consistent "does / does not" statement for each. No settings pages yet; those come in Review and Release.</div>
     <p><strong>Why it matters:</strong> customization files are valuable because they make expectations consistent and reviewable. Teams get into trouble when they treat them as controls. An instruction can be ignored, misread, or not loaded by a given client; a ruleset cannot be argued with.</p>
-    <p class="transition"><strong>Transition:</strong> "With that guidance in place, let's build the feature. And we'll start by proving it's missing."</p>
+    <p class="transition"><strong>Transition:</strong> "Those files shape what the agent does. Before we build, who owns them?"</p>
     <details><summary>Fallback</summary><p>If the editor is unavailable or slow, open the same four files in the repository's code view on GitHub. The discussion does not depend on Copilot loading them; you are showing what the files say and what they cannot enforce.</p></details>
     <details><summary>Likely questions</summary>
       <dl class="qa">
         <dt>"How do I know Copilot actually loaded these files?"</dt><dd>Check the client's references or context view where available. Discovery and support vary by client and version, so verify on the surface you use rather than assuming.</dd>
         <dt>"Can we set instructions centrally for every repository?"</dt><dd>Organization-level guidance features exist on some surfaces, but they are still guidance. Central enforcement comes from rulesets, environment protections, and access settings.</dd>
         <dt>"Who should review changes to these files?"</dt><dd>Treat them like code: this repository's <code>CODEOWNERS</code> routes <code>.github/</code> to a named owner, and an active ruleset can require that owner's approval.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section id="ownership">
+    <p class="time">Module C / 4 minutes</p><h2>Ownership: every agent, skill, hook, and tool has a named owner.</h2>
+    <p><span class="tag">Live: CI fails</span></p>
+    <p class="goal"><strong>Goal:</strong> show that agent configuration is governed like code. Each customization has an inventory entry, a CODEOWNER, a risk level, and a review date, and CI fails when someone adds one without registering it.</p>
+    <p class="screen"><strong>Screen setup:</strong> <code>governance/agent-inventory.json</code> and <code>.github/CODEOWNERS</code> open in the editor; terminal 2 at the repository root with a clean working tree.</p>
+    <h3>Show / do</h3>
+    <ol class="steps">
+      <li><strong>Open the inventory.</strong> Scroll to the <code>governed-implementer</code> entry. Read out its owner, tools, data access, network, credentials, risk (<code>high</code>), and review interval. Point at <code>policy.maxReviewIntervalDays</code>: high-risk items must be reviewed at least every 90 days.</li>
+      <li><strong>Open CODEOWNERS.</strong> Show the explicit lines for <code>/.github/</code>, <code>/governance/</code>, <code>/scripts/</code>, and <code>/tools/</code>. Say: a change to any of these needs the owner's approval, because the ruleset requires code owner review.</li>
+      <li><strong>Add an unregistered agent.</strong> Run the first command below. It creates an agent profile that nobody registered.</li>
+      <li><strong>Run the tests.</strong> Run <code>npm test</code>. The governance self-check fails and names the exact file.</li>
+      <li><strong>Remove it</strong> with the cleanup command and re-run <code>npm test</code> to show it passes again.</li>
+    </ol>
+    <pre><code>printf -- '---\nname: Docs writer\ndescription: Writes docs\n---\nWrite docs.\n' \
+  &gt; .github/agents/docs-writer.agent.md
+npm test
+rm .github/agents/docs-writer.agent.md &amp;&amp; npm test</code></pre>
+    <div class="see"><strong>Audience should see:</strong> a failing test named "this repository passes its own governance policy checks" with the message <code>.github/agents/docs-writer.agent.md: customization or tool is not in governance/agent-inventory.json</code>, then a clean pass after removal.</div>
+    <h3>Say</h3>
+    <blockquote>"A new agent profile is a new actor. Here it can't arrive quietly: CI fails until someone registers it with an owner and a risk level, and CODEOWNERS makes that owner approve the change."</blockquote>
+    <p><strong>Why it matters:</strong> agent configuration changes what an agent can do just as much as code does. Without an inventory, nobody can answer "which agents do we have, what can they touch, and who owns them?" during an incident or audit.</p>
+    <p><strong>Boundary:</strong> the test proves the inventory and CODEOWNERS agree. The approval requirement only applies because the live ruleset requires code owner review; confirm that in the Review stage or with <code>npm run governance:report</code>.</p>
+    <p class="transition"><strong>Transition:</strong> "Now that we know who owns the configuration, let's use it to build the feature."</p>
+    <details><summary>Fallback</summary><p>If the terminal is unavailable, show the test named "an agent profile added without an inventory entry is reported" in <code>test/governance.test.js</code>; it asserts the same message.</p></details>
+    <details><summary>Likely questions</summary>
+      <dl class="qa">
+        <dt>"Does this work across hundreds of repositories?"</dt><dd>The pattern does: a shared required workflow or ruleset can run the same check. Organization-wide inventory also needs the enterprise view of agents and MCP servers in use.</dd>
+        <dt>"What about agents configured outside the repository?"</dt><dd>User-level and organization-level agents are not in this file. Those are governed by policies and allowlists at the higher layers.</dd>
       </dl>
     </details>
   </section>
@@ -360,13 +475,41 @@ Do not approve or merge.</code></pre>
     </div>
     <p><strong>Audience question:</strong> "What should happen if the agent changes its own instruction or workflow file?" Answer: valid code ownership, protected review/check requirements, and a human scope decision; not blind trust in the new text.</p>
     <p><strong>Why it matters:</strong> the question to ask about any AI review feature is "what happens if I ignore it?" If the answer is "nothing," it is advice. Ownership becomes accountability only when an active rule requires that owner's review.</p>
-    <p class="transition"><strong>Transition:</strong> "Suppose this is approved and merged. Does merged mean deployed? Let's look at a separate boundary."</p>
+    <p class="transition"><strong>Transition:</strong> "Suppose this is approved. With dozens of agent PRs waiting, how does it land without breaking main?"</p>
     <details><summary>Blocked-PR fallback</summary><p>If no eligible reviewer is available, including when the author is the sole eligible code owner, show the actual blocked/pending approval state and leave the PR open. Do not bypass main protections. Continue with the release rehearsal of main, clearly stating it does not include the unmerged feature.</p></details>
     <details><summary>Likely questions</summary>
       <dl class="qa">
-        <dt>"Can an administrator bypass the ruleset?"</dt><dd>Possibly, if they are on the ruleset's bypass list. Open the ruleset and show its bypass list rather than answering from memory. A bypass should be an exception with a record, not a routine path.</dd>
+        <dt>"Can an administrator bypass the ruleset?"</dt><dd>Possibly, if they are on the ruleset's bypass list. Open the ruleset and show its bypass list rather than answering from memory. A bypass should be an exception with a record, not a routine path. <code>npm run governance:report</code> lists bypass actors; at the last check this repository had one, reported as a GAP.</dd>
         <dt>"If the dashboard says ready, why do we still need a reviewer?"</dt><dd>The dashboard is application data shown to people; the ruleset is what GitHub enforces. Nothing on the dashboard is wired to merge or deployment permissions.</dd>
         <dt>"Should we require Copilot code review?"</dt><dd>It can be useful input, but treat it as advice. The required gate should remain an accountable human with the right ownership.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section id="merge-queue">
+    <p class="time">Module D / 4 minutes</p><h2>Merge queue: keep main green when agents open many pull requests.</h2>
+    <p><span class="tag guide">Walkthrough here</span> <span class="tag optional">Live only in an organization-owned repository</span></p>
+    <p class="goal"><strong>Goal:</strong> explain why a merge queue matters at agent scale, show the configuration this repository has ready, and be honest that this personal-account repository cannot turn it on.</p>
+    <p class="screen"><strong>Screen setup:</strong> <code>governance/rulesets/governed-main-merge-queue.json</code>, <code>.github/workflows/ci.yml</code>, and <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/merge-queue.md"><code>docs/merge-queue.md</code></a> open; optionally an organization-owned copy with the queue enabled.</p>
+    <h3>Show / do</h3>
+    <ol class="steps">
+      <li><strong>Explain the problem.</strong> With 34 agent PRs a week, two PRs can each pass checks alone and break main together. "Require branches to be up to date" fixes that but forces a rebase on every merge.</li>
+      <li><strong>Show the trigger.</strong> In <code>ci.yml</code> point at <code>merge_group:</code>. Required checks must run on the queue's temporary merge branch, or the queue waits forever.</li>
+      <li><strong>Show the rule.</strong> Open the merge-queue ruleset template and read the <code>merge_queue</code> parameters: squash merges, all entries must be green, up to 5 built and merged at once, 30-minute check timeout.</li>
+      <li><strong>State the limit.</strong> Run <code>npm run governance:report</code> and point at the <code>INFO [goal 8] Merge queue required</code> line: not available for repositories owned by a personal account.</li>
+      <li><strong>If you have an organization copy,</strong> show a PR's "Merge when ready" button and the queue page instead.</li>
+    </ol>
+    <div class="see"><strong>Audience should see:</strong> a <code>merge_group</code> trigger in both required workflows, a ready-to-import ruleset with a <code>merge_queue</code> rule, and the report explaining why it is not active here.</div>
+    <h3>Say</h3>
+    <blockquote>"The queue tests changes in the order they'll land, together with everything ahead of them. Reviews still happen first; the queue protects main from combinations nobody reviewed."</blockquote>
+    <p><strong>Why it matters:</strong> at agent volume, merge order becomes a source of breakage. A queue keeps required checks meaningful without asking every author to rebase repeatedly.</p>
+    <p class="transition"><strong>Transition:</strong> "Merged is still not deployed. On to the release gate."</p>
+    <details><summary>Fallback</summary><p>The walkthrough above is the default here. Never say the queue is active in this repository.</p></details>
+    <details><summary>Likely questions</summary>
+      <dl class="qa">
+        <dt>"Where is merge queue available?"</dt><dd>Organization-owned public repositories, and organization-owned private repositories on GitHub Enterprise Cloud.</dd>
+        <dt>"Does a queue replace review?"</dt><dd>No. A PR enters the queue only after it satisfies the ruleset, including code owner approval.</dd>
+        <dt>"What about third-party CI?"</dt><dd>Have it run on branches with the <code>gh-readonly-queue/</code> prefix and report the same check names.</dd>
       </dl>
     </details>
   </section>
@@ -393,14 +536,41 @@ Do not approve or merge.</code></pre>
     <div class="see"><strong>Audience should see:</strong> the protected job in <strong>Waiting</strong> until a named person approves, then a green run whose artifact contains the commit SHA, the run URL, <code>"environment": "production-demo"</code>, and <code>"result": "Rehearsal completed; no application was deployed."</code></div>
     <p><strong>Note:</strong> the rehearsal runs from <code>main</code>. If your demo PR is not merged, say plainly that this run does not include the change-freeze feature. It demonstrates the gate, not the feature.</p>
     <p><strong>Important:</strong> self-review allowed in a solo demonstration illustrates an interaction, not separation of duties. For separation of duties, use a second reviewer and prevent self-review. An unprotected environment does not count as an approval gate.</p>
-    <p><strong>Why it matters:</strong> many teams protect merges carefully and leave deployment to whoever can run a workflow. Environment protection puts a named human decision, with a record, between "the code is ready" and "the code is running." This is also exactly the confusion the next stage's incident is about.</p>
-    <p class="transition"><strong>Transition:</strong> "Even with all of this, people will occasionally misread a signal. Let's look at what happens when they do."</p>
+    <p><strong>Why it matters:</strong> many teams protect merges carefully and leave deployment to whoever can run a workflow. Environment protection puts a named human decision, with a record, between "the code is ready" and "the code is running." This is also exactly the confusion the Operate stage's incident is about.</p>
+    <p class="transition"><strong>Transition:</strong> "Approval decides when it runs. Permissions decide what it can reach."</p>
     <details><summary>Fallback</summary><p>Without a reviewer, leave the job waiting and inspect scripts/release-evidence.mjs. Without supported environment protections, describe the configuration gap and the intended boundary. Never call that a completed gated release. If you leave a run waiting, cancel it after the session so it does not sit pending for the next presenter.</p></details>
     <details><summary>Likely questions</summary>
       <dl class="qa">
         <dt>"Why run verification again on main?"</dt><dd>The release should be tied to the exact revision being released. Re-checking at release time gives evidence for that commit, rather than relying on an earlier PR run.</dd>
         <dt>"What if I run the workflow from a feature branch?"</dt><dd>The <code>Recheck main</code> job is skipped for non-<code>main</code> refs, so the protected job never starts, and the evidence script also refuses to run outside <code>main</code>. The environment's branch restriction is the platform-side version of the same rule.</dd>
         <dt>"Where is the approval recorded?"</dt><dd>On the workflow run's deployment review and in the environment's deployment history. Show it on screen rather than describing it.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section id="boundaries">
+    <p class="time">Module E / 5 minutes</p><h2>Least privilege, secrets, and network boundaries.</h2>
+    <p><span class="tag">Live settings</span> <span class="tag guide">Network walkthrough</span></p>
+    <p class="goal"><strong>Goal:</strong> show what an agent or workflow in this repository can reach: token permissions, secrets, actions, and network, and which of those settings are actually enforced.</p>
+    <p class="screen"><strong>Screen setup:</strong> <code>.github/workflows/release-rehearsal.yml</code>, <code>governance/agent-inventory.json</code>, and <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/least-privilege.md"><code>docs/least-privilege.md</code></a>; terminal 2 for the report; Settings &gt; Actions &gt; General in the browser.</p>
+    <h3>Show / do</h3>
+    <ol class="steps">
+      <li><strong>Token permissions.</strong> In the release workflow, point at the top-level <code>permissions:</code> block and the job-level grants. Every workflow here declares permissions, and a test fails if one doesn't.</li>
+      <li><strong>Pinned actions.</strong> Point at a <code>uses:</code> line pinned to a full commit SHA. Say the tests enforce pinning in this repository's files.</li>
+      <li><strong>Run the report</strong> and read the goal 9 lines: default token read-only (PASS), workflows cannot approve PRs (PASS), secret scanning and push protection (PASS), allowed actions <code>all</code> (GAP), SHA pinning not enforced by setting (GAP).</li>
+      <li><strong>Secrets.</strong> Point at the "Secrets inventory" line: zero repository and zero environment secrets. The release rehearsal needs no credentials, so it has none. Names and values are never printed.</li>
+      <li><strong>Network.</strong> In the inventory, show each item's <code>network</code> and <code>credentials</code> fields (the MCP server is <code>none</code>/<code>none</code>). Explain that for Copilot cloud agent, an organization or repository firewall allowlist controls outbound access; this repository does not configure one, so it is a walkthrough.</li>
+    </ol>
+    <div class="see"><strong>Audience should see:</strong> PASS lines for token, approvals, and secret scanning, and two honest GAP lines that are owner decisions rather than things to "fix" on stage.</div>
+    <h3>Say</h3>
+    <blockquote>"An agent inherits the permissions of whatever runs it. The safest secret is the one the job never gets; the safest network is the one it can't reach."</blockquote>
+    <p><strong>Why it matters:</strong> prompt injection and misbehaving tools are bounded by permissions, not by instructions. Least privilege limits the damage when guidance fails.</p>
+    <p class="transition"><strong>Transition:</strong> "Even with all of this, people will occasionally misread a signal. Let's look at what happens when they do."</p>
+    <details><summary>Fallback</summary><p>If <code>gh</code> is not authenticated, show Settings &gt; Actions &gt; General and Settings &gt; Code security directly and read the same values.</p></details>
+    <details><summary>Likely questions</summary>
+      <dl class="qa">
+        <dt>"Why not just fix the GAP lines?"</dt><dd>They are repository settings and belong to the owner. The demo reports them; it never changes settings.</dd>
+        <dt>"Where should production credentials live?"</dt><dd>In an environment's secrets, behind required reviewers, preferably replaced by short-lived OIDC credentials.</dd>
       </dl>
     </details>
   </section>
@@ -435,7 +605,62 @@ and one preventive improvement. Do not execute a rollback or change settings.</c
         <dt>"Does the audit log show everything the agent did?"</dt><dd>Do not assume so. Inventory each evidence source and its retention; <code>docs/control-map.md</code> notes that local tool calls, prompts, and connector events may not all be captured.</dd>
       </dl>
     </details>
-    <p class="transition"><strong>Transition:</strong> end here for the core route. For a 45-minute workshop, continue with the optional Hooks and MCP extension, then return to the close.</p>
+    <p class="transition"><strong>Transition:</strong> end here for the 25-minute route. For the workshop or full session, continue with Audit and Measure, then the optional Hooks and MCP extension, and finish with Maturity.</p>
+  </section>
+
+  <section id="audit">
+    <p class="time">Module F / 5 minutes</p><h2>Audit agent activity and manage policy exceptions.</h2>
+    <p><span class="tag">Live: CI fails</span> <span class="tag guide">Org audit log walkthrough</span></p>
+    <p class="goal"><strong>Goal:</strong> show where evidence of agent activity lives, what it does not capture, and how an exception to a control is requested, approved, bounded, and checked.</p>
+    <p class="screen"><strong>Screen setup:</strong> a merged PR's timeline; the latest release rehearsal run; <code>governance/exceptions.json</code> and <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/audit-and-exceptions.md"><code>docs/audit-and-exceptions.md</code></a> in the editor; terminal 2.</p>
+    <h3>Show / do</h3>
+    <ol class="steps">
+      <li><strong>Evidence you can show here.</strong> Open a merged PR's timeline: commits, check runs, review approvals. Then open a release rehearsal run and point at the deployment review record. If you ran the hook demo, show the local hook log.</li>
+      <li><strong>The organization audit log.</strong> Explain that in an organization or enterprise, the audit log records Copilot policy, license, and agent activity on GitHub, searchable with <code>action:copilot</code>, but not prompts typed into a local client. The report says this personal repository has none.</li>
+      <li><strong>Open the exception register.</strong> Walk through <code>EX-2026-001</code>: control, scope, requester, a different approver, compensating controls, and a two-day window. It is closed.</li>
+      <li><strong>Break it on purpose.</strong> Change its <code>status</code> to <code>"active"</code>, set <code>approver</code> to <code>"@example-developer"</code> (the requester), and run <code>npm test</code>.</li>
+      <li><strong>Read the failure</strong>, then restore the file with <code>git checkout governance/exceptions.json</code>.</li>
+    </ol>
+    <div class="see"><strong>Audience should see:</strong> the test "active exceptions must be owned, independently approved, bounded, and unexpired" failing with <code>requester approved their own exception</code> and <code>expired but still active</code>.</div>
+    <h3>Say</h3>
+    <blockquote>"Exceptions are normal. Permanent, self-approved, unrecorded exceptions are not. Here an exception needs an independent approver and an expiry date, or CI fails."</blockquote>
+    <p><strong>Why it matters:</strong> a bypass without a record looks exactly like a control failure. The register turns "we skipped CodeQL once" into evidence an auditor can read.</p>
+    <p><strong>Live finding:</strong> the report shows a standing ruleset bypass actor. Use it as the example: is that bypass recorded, owned, and time-bound? Here it is not, which is the owner's decision to make.</p>
+    <p class="transition"><strong>Transition:</strong> "Last question: is governance working, and what does it cost?"</p>
+    <details><summary>Fallback</summary><p>Show the assertions in <code>test/governance.test.js</code> instead of editing the register live.</p></details>
+    <details><summary>Likely questions</summary>
+      <dl class="qa">
+        <dt>"Can we see every tool call an agent made?"</dt><dd>Not from one place. Combine the audit log, PR and Actions history, session logs, and hook output, and note what each one misses.</dd>
+        <dt>"How long is evidence kept?"</dt><dd>It varies by source; inventory retention per source. This repository's release artifact is kept for seven days.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section id="measure">
+    <p class="time">Module G / 5 minutes</p><h2>Track costs, agent inventory, and governance metrics.</h2>
+    <p><span class="tag">Live page</span> <span class="tag optional">Costs synthetic</span></p>
+    <p class="goal"><strong>Goal:</strong> show a small set of metrics that tell an owner whether governance is keeping up: usage against budget, inventory health, exception health, and review independence.</p>
+    <p class="screen"><strong>Screen setup:</strong> <code>http://127.0.0.1:3000/governance</code>; <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/metrics.md"><code>docs/metrics.md</code></a>.</p>
+    <h3>Show / do</h3>
+    <ol class="steps">
+      <li><strong>Costs.</strong> Point at the team usage table. Storefront is over budget. Ask: "Who gets told, and who decides whether to raise the budget or restrict usage?"</li>
+      <li><strong>Inventory.</strong> Point at the "this repo" panel: item count, owner coverage, overdue reviews, next review due. These come from <code>governance/agent-inventory.json</code>, not synthetic data.</li>
+      <li><strong>Exceptions.</strong> Point at active and expiring-soon counts from the real register.</li>
+      <li><strong>Review health.</strong> Return to the independent-approval card. Say this is the metric to watch as agent volume grows.</li>
+      <li><strong>Where real numbers come from.</strong> Copilot usage metrics, billing and budgets, and PR data. <code>/api/governance</code> returns the same summary as JSON for a dashboard.</li>
+    </ol>
+    <div class="see"><strong>Audience should see:</strong> panels clearly labelled "synthetic org" or "this repo", one team over budget, 100% owner coverage, and no overdue reviews.</div>
+    <h3>Say</h3>
+    <blockquote>"Pick four numbers and give each an owner: spend against budget, inventory coverage, open exceptions, and independent review rate. If nobody owns a metric, it is decoration."</blockquote>
+    <p><strong>Why it matters:</strong> governance that can't be measured drifts. These numbers show when the controls are being bypassed or overloaded, before an incident does.</p>
+    <p class="transition"><strong>Transition:</strong> "Let's put it together into a maturity path."</p>
+    <details><summary>Fallback</summary><p>Run <code>curl -s http://127.0.0.1:3000/api/governance</code> and read the summary fields, or open <code>src/governance-data.json</code>.</p></details>
+    <details><summary>Likely questions</summary>
+      <dl class="qa">
+        <dt>"Can we see cost per agent session?"</dt><dd>Billing and usage reports give spend by product and user. Tie budgets to teams, and treat per-session cost as an estimate.</dd>
+        <dt>"Do metrics show code quality?"</dt><dd>No. Usage metrics show adoption. Pair them with your own delivery and quality measures.</dd>
+      </dl>
+    </details>
   </section>
 
   <section id="optional">
@@ -478,6 +703,35 @@ actual live GitHub settings. Do not claim you checked GitHub.</code></pre>
         <dt>"Can returned MCP text instruct the agent?"</dt><dd>It can try. Treat tool output as untrusted data, not as instructions, which is why the prompt asks the agent to distinguish the record from live settings.</dd>
       </dl>
     </details>
+  </section>
+
+  <section id="maturity">
+    <p class="time">Module H / 5 to 10 minutes</p><h2>Maturity recommendations and Q&amp;A.</h2>
+    <p><span class="tag guide">Discussion</span></p>
+    <p class="goal"><strong>Goal:</strong> leave the audience with a next step for their own maturity level, using this repository's real gaps as the example.</p>
+    <p class="screen"><strong>Screen setup:</strong> <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/maturity.md"><code>docs/maturity.md</code></a> and the report output from earlier.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Level</th><th>Looks like</th><th>Next step</th></tr></thead>
+      <tbody>
+        <tr><td>1. Ad hoc</td><td>Copilot enabled; no inventory; reviews optional</td><td>Rulesets with required checks and pull requests on default branches</td></tr>
+        <tr><td>2. Guided</td><td>Instructions and agent files in repositories; CODEOWNERS present</td><td>Require code owner review; inventory agent configuration</td></tr>
+        <tr><td>3. Enforced</td><td>Rulesets, environments, least-privilege tokens, push protection</td><td>Remove standing bypasses; prevent self-review; register exceptions</td></tr>
+        <tr><td>4. Measured</td><td>Audit evidence, budgets, inventory and exception metrics with owners</td><td>Merge queue at scale; periodic policy reviews; enterprise MCP allowlist</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Show / do</h3>
+    <ol class="steps">
+      <li><strong>Place this repository.</strong> Say it is mostly level 3, held back by a standing bypass actor, self-review allowed on the environment, and unrestricted actions. Each is an owner decision.</li>
+      <li><strong>Ask the room</strong> to place their own organization and name one next step.</li>
+      <li><strong>Take questions.</strong> Use the bank below and the "Likely questions" in each section.</li>
+    </ol>
+    <dl class="qa">
+      <dt>"Where do we start?"</dt><dd>Inventory and rulesets. You can't govern agents you can't list, and guidance without an enforced gate is advice.</dd>
+      <dt>"Do we need an enterprise account?"</dt><dd>For policies, model controls, audit log, and merge queue, yes, or at least an organization. Repository controls work anywhere.</dd>
+      <dt>"How often should we review agent configuration?"</dt><dd>Set it by risk. This repository uses 90, 120, and 180 days for high, medium, and low risk, enforced by tests.</dd>
+      <dt>"Should agents ever approve or merge?"</dt><dd>Not as the required approval. Keep an accountable human as the gate.</dd>
+    </dl>
+    <p><strong>Close:</strong> "Pick one real repository. Name one guidance artifact, one enforced gate, and one evidence source. If you cannot show who owns each, that is the next governance task."</p>
   </section>
 
   <section id="current">

@@ -1,0 +1,28 @@
+{
+  "dataset": "Synthetic organization governance data for training only. No real teams, people, usage, or billing.",
+  "asOf": "2026-12-11",
+  "usagePeriod": "December 2026, month to date",
+  "usageUnit": "usage units (synthetic; use your account's actual billing units)",
+  "usage": [
+    { "team": "payments", "teamName": "Payments", "usageUnits": 4200, "budgetUnits": 5000, "budgetOwner": "@example-payments-lead" },
+    { "team": "storefront", "teamName": "Storefront", "usageUnits": 6150, "budgetUnits": 5500, "budgetOwner": "@example-storefront-lead" },
+    { "team": "platform", "teamName": "Platform", "usageUnits": 2280, "budgetUnits": 4000, "budgetOwner": "@example-platform-lead" }
+  ],
+  "weeks": [
+    { "week": "2026-11-02", "agentPullRequests": 6, "humanPullRequests": 31, "agentMerged": 5, "agentMergedWithIndependentApproval": 5, "medianReviewHours": 3.1 },
+    { "week": "2026-11-09", "agentPullRequests": 9, "humanPullRequests": 30, "agentMerged": 8, "agentMergedWithIndependentApproval": 8, "medianReviewHours": 3.4 },
+    { "week": "2026-11-16", "agentPullRequests": 14, "humanPullRequests": 29, "agentMerged": 12, "agentMergedWithIndependentApproval": 11, "medianReviewHours": 4.2 },
+    { "week": "2026-11-23", "agentPullRequests": 19, "humanPullRequests": 24, "agentMerged": 16, "agentMergedWithIndependentApproval": 14, "medianReviewHours": 5.6 },
+    { "week": "2026-11-30", "agentPullRequests": 27, "humanPullRequests": 28, "agentMerged": 23, "agentMergedWithIndependentApproval": 19, "medianReviewHours": 7.9 },
+    { "week": "2026-12-07", "agentPullRequests": 34, "humanPullRequests": 27, "agentMerged": 29, "agentMergedWithIndependentApproval": 24, "medianReviewHours": 9.5 }
+  ],
+  "events": [
+    { "date": "2026-12-10", "source": "Pull request timeline", "summary": "Cloud agent opened a pull request on Checkout API after @example-amara assigned the issue." },
+    { "date": "2026-12-10", "source": "Merge queue", "summary": "Pull request #412 removed from the merge queue: required check verify failed on the merge group." },
+    { "date": "2026-12-09", "source": "Integration request", "summary": "MCP server vendor-docs-search requested; pending integration-owner approval and inventory entry." },
+    { "date": "2026-12-08", "source": "CODEOWNERS review", "summary": "Change to the implementer agent profile approved by @example-platform-lead, not the author." },
+    { "date": "2026-12-07", "source": "Exception register", "summary": "Exception EX-2026-014 to skip CodeQL rejected: no compensating controls or expiry." },
+    { "date": "2026-12-05", "source": "Push protection", "summary": "Push containing a synthetic test token blocked; no bypass requested." },
+    { "date": "2026-12-04", "source": "Deployment review", "summary": "production-demo release approved by @example-release-owner, independent of the pull request author." }
+  ]
+}
