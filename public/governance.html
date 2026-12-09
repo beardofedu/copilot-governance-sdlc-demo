@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Governance metrics | Governed release lab</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#0d1117;color:#e6edf3;--panel:#161b22;--line:#30363d;--muted:#9da7b3;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--accent:#79c0ff;--agent:#a371f7}
+    *{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:1.5rem}
+    header{margin-bottom:1rem}h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:.2rem 0}h2{font-size:1.05rem;margin:0 0 .8rem}
+    nav{display:flex;gap:1rem;font-size:.9rem}a{color:var(--accent)}
+    .eyebrow{font:700 .78rem/1.4 ui-monospace,monospace;letter-spacing:.08em;color:#7ee787;text-transform:uppercase;margin:0}
+    .muted{color:var(--muted)}.banner{border:1px solid var(--line);border-left:4px solid var(--accent);background:#0f1c2b;padding:.6rem 1rem;border-radius:6px;margin:0 0 1rem}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1rem}
+    .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem}
+    .card p{margin:0}.metric{font-size:2rem;font-weight:700;line-height:1.2}.sub{font-size:.85rem;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+    .source{font:600 .72rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;padding:.1rem .45rem;border-radius:4px;border:1px solid var(--line);color:var(--muted);margin-left:.4rem;vertical-align:2px}
+    .source.repo{color:#7ee787;border-color:#2ea043}
+    svg{width:100%;height:auto;display:block}.axis{fill:var(--muted);font-size:11px}.gridline{stroke:var(--line)}
+    .legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem;color:var(--muted);margin-top:.4rem}.swatch{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin-right:.35rem;vertical-align:-1px}
+    table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+    .over{color:var(--bad);font-weight:700}.ok{color:var(--ok)}.warn{color:var(--warn)}
+    dl.facts{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0}dl.facts dt{color:var(--muted)}dl.facts dd{margin:0;font-weight:600}
+    ol.feed{list-style:none;margin:0;padding:0}ol.feed li{padding:.55rem 0;border-bottom:1px solid var(--line)}ol.feed .meta{font-size:.8rem;color:var(--muted)}
+    #error{color:#ffa198}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}footer{color:var(--muted);font-size:.85rem}
+    @media(max-width:860px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <nav aria-label="Lab pages"><a href="/">Delivery dashboard</a><a href="/governance" aria-current="page">Governance metrics</a></nav>
+    <p class="eyebrow">Governed release lab / governance metrics</p>
+    <h1>Governance metrics</h1>
+    <p class="muted" id="as-of">Loading…</p>
+  </header>
+  <p class="banner"><strong>Two sources, labelled on every panel:</strong> <span class="source">synthetic org</span> data is invented for training; <span class="source repo">this repo</span> counts are computed from committed files in <code>governance/</code>. Neither is a live reading of GitHub settings. Run <code>npm run governance:report</code> for that.</p>
+  <p id="error" role="alert"></p>
+
+  <section class="cards" aria-label="Headline metrics">
+    <div class="card"><p class="muted">Agent pull requests, latest week</p><p class="metric" id="m-agent">–</p><p class="sub" id="m-agent-sub"></p></div>
+    <div class="card"><p class="muted">Agent PRs merged with independent approval</p><p class="metric" id="m-independent">–</p><p class="sub">Approver is not the person who assigned or authored</p></div>
+    <div class="card"><p class="muted">Median hours to human review</p><p class="metric" id="m-review">–</p><p class="sub" id="m-review-sub"></p></div>
+    <div class="card"><p class="muted">Teams over usage budget</p><p class="metric" id="m-budget">–</p><p class="sub" id="m-budget-sub"></p></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="scale-title">
+      <h2 id="scale-title">Pull requests per week <span class="source">synthetic org</span></h2>
+      <svg id="scale-chart" viewBox="0 0 520 230" role="img" aria-labelledby="scale-title scale-desc"><desc id="scale-desc"></desc></svg>
+      <div class="legend"><span><span class="swatch" style="background:var(--agent)"></span>Agent-authored</span><span><span class="swatch" style="background:#6e7681"></span>Human-authored</span></div>
+    </section>
+    <section class="panel" aria-labelledby="usage-title">
+      <h2 id="usage-title">AI usage against budget <span class="source">synthetic org</span></h2>
+      <p class="sub" id="usage-period"></p>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th scope="col">Team</th><th scope="col">Used</th><th scope="col">Budget</th><th scope="col">% of budget</th><th scope="col">Budget owner</th></tr></thead>
+        <tbody id="usage"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="inventory-title">
+      <h2 id="inventory-title">Agent configuration inventory <span class="source repo">this repo</span></h2>
+      <dl class="facts" id="inventory"></dl>
+    </section>
+    <section class="panel" aria-labelledby="exceptions-title">
+      <h2 id="exceptions-title">Policy exceptions <span class="source repo">this repo</span></h2>
+      <dl class="facts" id="exceptions"></dl>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="events-title">
+    <h2 id="events-title">Governance evidence trail <span class="source">synthetic org</span></h2>
+    <ol class="feed" id="events"></ol>
+  </section>
+
+  <footer>
+    <p id="notice"></p>
+    <p><a href="https://beardofedu.github.io/copilot-governance-sdlc-demo/#measure">Presenter runbook: measure and improve</a></p>
+  </footer>
+</main>
+<script>
+  const SVG = "http://www.w3.org/2000/svg";
+  const byId = (id) => document.getElementById(id);
+  const formatDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function svgNode(tag, attributes) {
+    const node = document.createElementNS(SVG, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  }
+
+  function fact(list, term, value, className) {
+    list.append(element("dt", term), element("dd", value, className));
+  }
+
+  function renderScale(weeks) {
+    const chart = byId("scale-chart");
+    const desc = byId("scale-desc");
+    chart.replaceChildren(desc);
+    const left = 32, top = 10, width = 480, height = 180;
+    const max = Math.ceil(Math.max(...weeks.map((week) => Math.max(week.agentPullRequests, week.humanPullRequests))) / 10) * 10;
+    for (let tick = 0; tick <= max; tick += 10) {
+      const y = top + height - (tick / max) * height;
+      chart.append(svgNode("line", { x1: left, x2: left + width, y1: y, y2: y, class: "gridline" }));
+      const label = svgNode("text", { x: left - 8, y: y + 4, "text-anchor": "end", class: "axis" });
+      label.textContent = String(tick);
+      chart.append(label);
+    }
+    const step = width / weeks.length;
+    weeks.forEach((week, index) => {
+      const barWidth = step * 0.32;
+      const x = left + index * step + step * 0.16;
+      const group = svgNode("g", {});
+      const title = svgNode("title", {});
+      title.textContent = `Week of ${formatDate(week.week)}: ${week.agentPullRequests} agent, ${week.humanPullRequests} human; median review ${week.medianReviewHours} hours`;
+      group.append(title);
+      for (const [offset, count, color] of [[0, week.agentPullRequests, "var(--agent)"], [barWidth + 2, week.humanPullRequests, "#6e7681"]]) {
+        const barHeight = (count / max) * height;
+        group.append(svgNode("rect", { x: x + offset, y: top + height - barHeight, width: barWidth, height: barHeight, rx: 2, fill: color }));
+      }
+      chart.append(group);
+      const label = svgNode("text", { x: x + barWidth, y: top + height + 18, "text-anchor": "middle", class: "axis" });
+      label.textContent = formatDate(week.week);
+      chart.append(label);
+    });
+    desc.textContent = weeks.map((week) => `Week of ${formatDate(week.week)}: ${week.agentPullRequests} agent-authored and ${week.humanPullRequests} human-authored pull requests.`).join(" ");
+  }
+
+  function render(data) {
+    const { synthetic, repository } = data;
+    const latest = synthetic.weeks.at(-1);
+    byId("as-of").textContent = `Synthetic data as of ${new Date(`${data.asOf}T00:00:00Z`).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}`;
+    byId("m-agent").textContent = latest.agentPullRequests;
+    byId("m-agent-sub").textContent = `${latest.agentShare}% of all PRs; ${synthetic.scale.agentPullRequestGrowth}`;
+    byId("m-independent").textContent = `${latest.independentApprovalRate}%`;
+    byId("m-review").textContent = latest.medianReviewHours;
+    byId("m-review-sub").textContent = `Was ${synthetic.weeks[0].medianReviewHours} six weeks ago`;
+    const over = synthetic.usage.filter((team) => team.overBudget);
+    byId("m-budget").textContent = `${over.length} of ${synthetic.usage.length}`;
+    byId("m-budget-sub").textContent = over.map((team) => team.teamName).join(", ") || "None";
+    renderScale(synthetic.weeks);
+
+    byId("usage-period").textContent = `${synthetic.usagePeriod} · ${synthetic.usageUnit}`;
+    byId("usage").replaceChildren(...synthetic.usage.map((team) => {
+      const row = element("tr");
+      const name = element("th", team.teamName);
+      name.scope = "row";
+      row.append(name, element("td", team.usageUnits.toLocaleString("en-US")), element("td", team.budgetUnits.toLocaleString("en-US")),
+        element("td", `${team.percentOfBudget}%`, team.overBudget ? "over" : "ok"), element("td", team.budgetOwner));
+      return row;
+    }));
+
+    const inventory = byId("inventory");
+    inventory.replaceChildren();
+    const { inventory: inv, exceptions: exc } = repository;
+    fact(inventory, "Items", String(inv.total));
+    fact(inventory, "By kind", Object.entries(inv.byKind).map(([kind, count]) => `${kind}: ${count}`).join(", "));
+    fact(inventory, "Owner coverage", `${inv.ownerCoverage}%`, inv.ownerCoverage === 100 ? "ok" : "over");
+    fact(inventory, "High-risk items", String(inv.highRisk));
+    fact(inventory, "Overdue reviews", inv.overdueReviews.length ? inv.overdueReviews.join(", ") : "None", inv.overdueReviews.length ? "over" : "ok");
+    fact(inventory, "Next review due", inv.nextReviewDue ? formatDate(inv.nextReviewDue) + ` ${inv.nextReviewDue.slice(0, 4)}` : "None");
+
+    const exceptions = byId("exceptions");
+    exceptions.replaceChildren();
+    fact(exceptions, "Recorded", String(exc.total));
+    fact(exceptions, "Active", exc.active.length ? exc.active.join(", ") : "None");
+    fact(exceptions, "Expiring within 14 days", exc.expiringSoon.length ? exc.expiringSoon.join(", ") : "None", exc.expiringSoon.length ? "warn" : undefined);
+    fact(exceptions, "Closed", String(exc.closed));
+    fact(exceptions, "Policy problems", exc.problems.length ? exc.problems.map((item) => `${item.id}: ${item.problem}`).join("; ") : "None", exc.problems.length ? "over" : "ok");
+
+    byId("events").replaceChildren(...synthetic.events.map((event) => {
+      const item = element("li");
+      item.append(element("div", event.summary), element("div", `${formatDate(event.date)} · ${event.source}`, "meta"));
+      return item;
+    }));
+    byId("notice").textContent = data.notice;
+  }
+
+  fetch("/api/governance")
+    .then(async (response) => {
+      const value = await response.json();
+      if (!response.ok) throw new Error(value.error);
+      render(value);
+    })
+    .catch((failure) => { byId("error").textContent = `Governance metrics unavailable: ${failure.message}`; });
+</script>
+</body>
+</html>

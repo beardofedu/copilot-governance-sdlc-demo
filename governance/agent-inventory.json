@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "description": "Inventory of every Copilot customization and agent-facing tool in this repository. CI fails when a customization file is added without an entry, or an entry points at a missing file.",
+  "policy": {
+    "approvalPath": "Pull request with CODEOWNERS approval under the Governed main ruleset",
+    "maxReviewIntervalDays": {
+      "low": 180,
+      "medium": 120,
+      "high": 90
+    },
+    "newItemChecklist": [
+      "Name an owner who is listed in CODEOWNERS for the path",
+      "Record tools, data access, network, and credentials",
+      "Set a risk level and a review interval within policy",
+      "Open a pull request; a code owner other than the author approves"
+    ]
+  },
+  "items": [
+    {
+      "id": "repo-instructions",
+      "kind": "instructions",
+      "path": ".github/copilot-instructions.md",
+      "owner": "@beardofedu",
+      "purpose": "Repository-wide conventions: validation, evidence, no weakening controls.",
+      "tools": [],
+      "dataAccess": "None; text loaded into context by supporting clients",
+      "network": "None",
+      "credentials": "None",
+      "risk": "low",
+      "reviewIntervalDays": 180,
+      "lastReviewed": "2026-12-09",
+      "status": "active"
+    },
+    {
+      "id": "test-instructions",
+      "kind": "instructions",
+      "path": ".github/instructions/tests.instructions.md",
+      "owner": "@beardofedu",
+      "purpose": "Testing expectations applied to test/**/*.js.",
+      "tools": [],
+      "dataAccess": "None; text loaded into context by supporting clients",
+      "network": "None",
+      "credentials": "None",
+      "risk": "low",
+      "reviewIntervalDays": 180,
+      "lastReviewed": "2026-12-09",
+      "status": "active"
+    },
+    {
+      "id": "review-instructions",
+      "kind": "instructions",
+      "path": ".github/instructions/review.instructions.md",
+      "owner": "@beardofedu",
+      "purpose": "Review focus applied to service and UI files.",
+      "tools": [],
+      "dataAccess": "None; text loaded into context by supporting clients",
+      "network": "None",
+      "credentials": "None",
+      "risk": "low",
+      "reviewIntervalDays": 180,
+      "lastReviewed": "2026-12-09",
+      "status": "active"
+    },
+    {
+      "id": "governance-planner",
+      "kind": "agent-profile",
+      "path": ".github/agents/planner.agent.md",
+      "owner": "@beardofedu",
+      "purpose": "Produces scoped plans without editing files.",
+      "tools": [
+        "read",
+        "search"
+      ],
+      "dataAccess": "Repository files visible to the client",
+      "network": "None beyond the Copilot client",
+      "credentials": "None",
+      "risk": "low",
+      "reviewIntervalDays": 180,
+      "lastReviewed": "2026-12-09",
+      "status": "active"
+    },
+    {
+      "id": "governed-implementer",
+      "kind": "agent-profile",
+      "path": ".github/agents/implementer.agent.md",
+      "owner": "@beardofedu",
+      "purpose": "Implements approved issues test-first with an evidence handoff.",
+      "tools": [
+        "read",
+        "search",
+        "edit",
+        "execute"
+      ],
+      "dataAccess": "Repository files plus anything the execution identity can read",
+      "network": "Whatever the execution environment allows; cloud firewall applies only on covered surfaces",
+      "credentials": "Inherits the execution identity; none provided by this repository",
+      "risk": "high",
+      "reviewIntervalDays": 90,
+      "lastReviewed": "2026-12-09",
+      "status": "active"
+    },
+    {
+      "id": "evidence-reviewer",
+      "kind": "agent-profile",
+      "path": ".github/agents/reviewer.agent.md",
+      "owner": "@beardofedu",
+      "purpose": "Reviews changes against acceptance criteria; advisory only.",
+      "tools": [
+        "read",
+        "search"
+      ],
+      "dataAccess": "Repository files visible to the client",
+      "network": "None beyond the Copilot client",
+      "credentials": "None",
+      "risk": "low",
+      "reviewIntervalDays": 180,
+      "lastReviewed": "2026-12-09",
+      "status": "active"
+    },
+    {
+      "id": "release-evidence-skill",
+      "kind": "skill",
+      "path": ".github/skills/release-evidence/SKILL.md",
+      "owner": "@beardofedu",
+      "purpose": "Reusable procedure for assembling release evidence.",
+      "tools": [],
+      "dataAccess": "None; procedure text only, no pre-approved tools",
+      "network": "None",
+      "credentials": "None",
+      "risk": "low",
+      "reviewIntervalDays": 180,
+      "lastReviewed": "2026-12-09",
+      "status": "active"
+    },
+    {
+      "id": "tool-metadata-hook",
+      "kind": "hook",
+      "path": ".github/hooks/evidence.json",
+      "owner": "@beardofedu",
+      "purpose": "Runs scripts/audit-hook.mjs after tool use to log tool name and time.",
+      "tools": [
+        "node scripts/audit-hook.mjs"
+      ],
+      "dataAccess": "Reads hook payload; writes only tool name and timestamp to .demo-evidence/",
+      "network": "None",
+      "credentials": "None",
+      "risk": "medium",
+      "reviewIntervalDays": 120,
+      "lastReviewed": "2026-12-09",
+      "status": "active"
+    },
+    {
+      "id": "training-controls-mcp",
+      "kind": "mcp-server",
+      "path": "tools/control-catalog.mjs",
+      "owner": "@beardofedu",
+      "purpose": "Optional local MCP server returning three static control records.",
+      "tools": [
+        "get_control"
+      ],
+      "dataAccess": "fixtures/controls.json only",
+      "network": "None",
+      "credentials": "None",
+      "risk": "medium",
+      "reviewIntervalDays": 120,
+      "lastReviewed": "2026-12-09",
+      "status": "optional"
+    }
+  ],
+  "nonAgentTools": {
+    "tools/governance-report.mjs": "Read-only reporting CLI for presenters; not exposed to agents as a tool.",
+    "tools/policy-checks.mjs": "Policy-as-code checks used by tests and the governance report; not exposed to agents."
+  }
+}

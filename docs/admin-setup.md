@@ -3,11 +3,12 @@
 Do this before the audience arrives. These are live GitHub settings, not files that
 magically activate when committed. A fork needs its own setup.
 
-> **Live status — `beardofedu/copilot-governance-sdlc-demo` (verified 2026-12-08 via REST API):**
-> the `Governed main` ruleset (ID 29067682) is **Active** on the default branch with no
-> bypass actors, and `production-demo` requires reviewer `@beardofedu` with a `main`-only
+> **Live status — `beardofedu/copilot-governance-sdlc-demo` (verified 2026-12-09 via REST API):**
+> the `Governed main` ruleset (ID 29067682) is **Active** on the default branch. It currently
+> lists one bypass actor (`@beardofedu`, always), which differs from the baseline below;
+> removing it is the owner's decision. `npm run governance:report` reports it as a GAP. Also, `production-demo` requires reviewer `@beardofedu` with a `main`-only
 > branch policy. Sections 3–4 below are for forks/recreations or re-verification only.
-> Re-check with the commands in [SETUP.md](../SETUP.md) before presenting.
+> Re-check with `npm run governance:report` or the commands in [SETUP.md](../SETUP.md) before presenting.
 
 ## 1. Access and feature availability
 
@@ -38,6 +39,9 @@ Settings > Rules > Rulesets > New branch ruleset:
 - Require conversation resolution.
 - Require status checks `verify` and `CodeQL`. Choose the actual check names and
   GitHub Actions integration shown after the baseline run; do not guess a context.
+- Organization-owned copies only: add **Require merge queue** (see
+  [merge-queue.md](merge-queue.md)); both required workflows already run on `merge_group`.
+  `governance/rulesets/governed-main-merge-queue.json` can be imported as a starting point.
 - Block deletion and force pushes.
 
 The synthetic app suggests two approvals for high risk. The baseline GitHub ruleset

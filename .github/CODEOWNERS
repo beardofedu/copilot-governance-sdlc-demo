@@ -1,5 +1,11 @@
+# Default owner for everything not matched below.
 * @beardofedu
+
+# Agent configuration, workflows, and governance controls need explicit owner
+# approval. The Governed main ruleset turns these entries into a merge gate.
 /.github/ @beardofedu
+/governance/ @beardofedu
 /scripts/ @beardofedu
 /tools/ @beardofedu
+/test/governance.test.js @beardofedu
 /docs/control-map.md @beardofedu

@@ -30,6 +30,8 @@ six fake services, 50 fake deploys over 14 days, a deploys-per-day chart, a serv
 and a recent-deploys feed, filterable by team. Stop with Ctrl+C. `PORT=3001 npm start` chooses another port.
 The app binds only to loopback, stores nothing, and makes no outbound calls.
 The API is `GET /api/dashboard` (optional `team` query parameter); health is `GET /health`.
+The **Governance metrics** page is at `/governance` (data at `GET /api/governance`).
+`npm run governance:report` compares this repository's live settings with the governance goals, read-only.
 
 ```bash
 curl -sS 'http://127.0.0.1:3000/api/dashboard?team=payments'
@@ -49,12 +51,21 @@ curl -sS 'http://127.0.0.1:3000/api/dashboard?team=payments'
 | 6 | **Release** | 🟢 Protected environment<br>🟢 Required reviewer | [`release-rehearsal.yml`](.github/workflows/release-rehearsal.yml), `production-demo` environment (live setting), [evidence template](docs/evidence-template.md) | Human approval gates a job; the job deploys nothing. |
 | 7 | **Operate** | 🔵 Incident review<br>🔵 Evidence + expiry | [Synthetic incident](docs/incident.md), [exception template](docs/exception-template.md), [evidence template](docs/evidence-template.md) | Keep ownership, rollback, evidence, and expiry visible. |
 
+### Twelve governance goals
+
+The runbook also covers agent risk and scale, governance layers, Copilot policies and
+models, agent-configuration ownership, rulesets, CODEOWNERS, merge queues and
+environments, least privilege, audit and exceptions, costs and metrics, and maturity.
+See [docs/coverage.md](docs/coverage.md) for where each goal is demonstrated and
+which parts are walkthroughs in a personal-account repository.
+
 ## Before presenting
 
 - Read [SETUP.md](SETUP.md) for the complete file-by-file configuration inventory,
   local setup, hosted settings, optional integrations, fork reproduction, and troubleshooting.
 - In this repository the `Governed main` ruleset and the `production-demo` required
-  reviewer (`@beardofedu`) are **already active**; re-verify them with the commands in
+  reviewer (`@beardofedu`) are **already active** (run `npm run governance:report` for
+  current gaps, such as a ruleset bypass actor); re-verify them with the commands in
   [SETUP.md](SETUP.md). Git clones and forks do **not** copy these settings, so forks must
   complete [administrator setup](docs/admin-setup.md).
 - Invite a second human with write access for a real approval demonstration.

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "description": "Policy exception register. CI fails if an active exception is missing an owner, has the requester as its own approver, lacks compensating controls, exceeds the maximum duration, or has expired.",
+  "policy": {
+    "maxDurationDays": 90,
+    "statuses": ["requested", "active", "closed", "rejected"]
+  },
+  "exceptions": [
+    {
+      "id": "EX-2026-001",
+      "status": "closed",
+      "control": "Required status check: CodeQL",
+      "scope": "Synthetic example: one hotfix pull request while CodeQL analysis was unavailable",
+      "reason": "Synthetic training record. Hosted analysis outage during an urgent fix.",
+      "requester": "@example-developer",
+      "approver": "@example-security-owner",
+      "owner": "@example-security-owner",
+      "compensatingControls": [
+        "Second human reviewer from the security team",
+        "CodeQL rerun on main within 24 hours",
+        "Results attached to the incident record"
+      ],
+      "approved": "2026-11-03",
+      "expires": "2026-11-05",
+      "closed": "2026-11-04",
+      "evidence": "Synthetic: incident record and rerun link would be stored here"
+    }
+  ]
+}

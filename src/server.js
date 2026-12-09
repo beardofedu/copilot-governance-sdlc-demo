@@ -2,8 +2,12 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { buildDashboard, ValidationError } from "./dashboard.js";
+import { buildGovernance } from "./governance.js";
 
-const page = new URL("../public/index.html", import.meta.url);
+const pages = {
+  "/": new URL("../public/index.html", import.meta.url),
+  "/governance": new URL("../public/governance.html", import.meta.url)
+};
 const DASHBOARD_PARAMETERS = new Set(["team"]);
 
 function json(response, status, value) {
@@ -30,7 +34,7 @@ export function createApp() {
   return createServer(async (request, response) => {
     try {
       const { pathname, searchParams } = new URL(request.url, "http://localhost");
-      const routes = ["/", "/health", "/api/dashboard"];
+      const routes = ["/", "/governance", "/health", "/api/dashboard", "/api/governance"];
       if (!routes.includes(pathname)) return json(response, 404, { error: "Not found." });
       if (request.method !== "GET") {
         response.setHeader("Allow", "GET");
@@ -39,14 +43,18 @@ export function createApp() {
       if (pathname === "/health") {
         return json(response, 200, { status: "ok", service: "governed-release-demo" });
       }
-      if (pathname === "/") {
-        const html = await readFile(page);
+      if (pages[pathname]) {
+        const html = await readFile(pages[pathname]);
         response.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
           "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
           "X-Content-Type-Options": "nosniff"
         });
         return response.end(html);
+      }
+      if (pathname === "/api/governance") {
+        if ([...searchParams.keys()].length) throw new ValidationError("This endpoint takes no query parameters.");
+        return json(response, 200, buildGovernance());
       }
       return json(response, 200, buildDashboard(dashboardOptions(searchParams)));
     } catch (error) {
