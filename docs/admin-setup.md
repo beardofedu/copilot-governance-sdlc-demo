@@ -3,6 +3,12 @@
 Do this before the audience arrives. These are live GitHub settings, not files that
 magically activate when committed. A fork needs its own setup.
 
+> **Live status — `beardofedu/copilot-governance-sdlc-demo` (verified 2026-12-08 via REST API):**
+> the `Governed main` ruleset (ID 29067682) is **Active** on the default branch with no
+> bypass actors, and `production-demo` requires reviewer `@beardofedu` with a `main`-only
+> branch policy. Sections 3–4 below are for forks/recreations or re-verification only.
+> Re-check with the commands in [SETUP.md](../SETUP.md) before presenting.
+
 ## 1. Access and feature availability
 
 - Confirm this repository's visibility and the organization's approved use of Copilot.
