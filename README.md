@@ -5,6 +5,7 @@ Follow one requirement from issue to plan, code, tests, review, release rehearsa
 and incident learning. No real data, cloud account, API credential, or npm dependency is required.
 
 **Start here: [Presenter runbook](https://beardofedu.github.io/copilot-governance-sdlc-demo/)** |
+[Complete setup and configuration](SETUP.md) |
 [Local HTML runbook](docs/index.html) |
 [Training course](https://beardofedu.github.io/copilot-governance-practices-training/) |
 [Awesome Copilot Governance](https://github.com/beardofedu/awesome-copilot-governance)
@@ -46,6 +47,8 @@ curl -sS http://127.0.0.1:3000/api/assessments \
 
 ## Before presenting
 
+- Read [SETUP.md](SETUP.md) for the complete file-by-file configuration inventory,
+  local setup, hosted settings, optional integrations, fork reproduction, and troubleshooting.
 - Complete [administrator setup](docs/admin-setup.md), especially the main ruleset and
   `production-demo` required reviewer. Git clones and forks do **not** copy these settings.
 - Invite a second human with write access for a real approval demonstration.
