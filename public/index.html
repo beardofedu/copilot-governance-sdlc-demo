@@ -172,7 +172,9 @@
     byId("notice").textContent = data.notice;
   }
 
+  let loadVersion = 0;
   async function load() {
+    const version = ++loadVersion;
     const error = byId("error");
     error.textContent = "";
     const params = new URLSearchParams(new FormData(byId("filters")));
@@ -180,10 +182,11 @@
     try {
       const response = await fetch(`/api/dashboard?${params}`);
       const value = await response.json();
+      if (version !== loadVersion) return;
       if (!response.ok) throw new Error(value.error);
       render(value);
     } catch (failure) {
-      error.textContent = `Dashboard unavailable: ${failure.message}`;
+      if (version === loadVersion) error.textContent = `Dashboard unavailable: ${failure.message}`;
     }
   }
 
