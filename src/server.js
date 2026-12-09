@@ -1,10 +1,10 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { assessChange, ValidationError } from "./policy.js";
+import { buildDashboard, ValidationError } from "./dashboard.js";
 
 const page = new URL("../public/index.html", import.meta.url);
-const MAX_BODY_BYTES = 8192;
+const DASHBOARD_PARAMETERS = new Set(["team"]);
 
 function json(response, status, value) {
   response.writeHead(status, {
@@ -15,13 +15,31 @@ function json(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
+function dashboardOptions(searchParams) {
+  const options = {};
+  for (const name of new Set(searchParams.keys())) {
+    if (!DASHBOARD_PARAMETERS.has(name)) throw new ValidationError("Unknown query parameter.");
+    const values = searchParams.getAll(name);
+    if (values.length !== 1) throw new ValidationError("Provide each query parameter once.");
+    options[name] = values[0];
+  }
+  return options;
+}
+
 export function createApp() {
   return createServer(async (request, response) => {
     try {
-      if (request.method === "GET" && request.url === "/health") {
+      const { pathname, searchParams } = new URL(request.url, "http://localhost");
+      const routes = ["/", "/health", "/api/dashboard"];
+      if (!routes.includes(pathname)) return json(response, 404, { error: "Not found." });
+      if (request.method !== "GET") {
+        response.setHeader("Allow", "GET");
+        return json(response, 405, { error: "Use GET." });
+      }
+      if (pathname === "/health") {
         return json(response, 200, { status: "ok", service: "governed-release-demo" });
       }
-      if (request.method === "GET" && request.url === "/") {
+      if (pathname === "/") {
         const html = await readFile(page);
         response.writeHead(200, {
           "Content-Type": "text/html; charset=utf-8",
@@ -30,36 +48,10 @@ export function createApp() {
         });
         return response.end(html);
       }
-      if (request.url !== "/api/assessments") return json(response, 404, { error: "Not found." });
-      if (request.method !== "POST") {
-        response.setHeader("Allow", "POST");
-        return json(response, 405, { error: "Use POST." });
-      }
-      if (request.headers["content-type"]?.split(";")[0].trim() !== "application/json") {
-        return json(response, 415, { error: "Use application/json." });
-      }
-      let size = 0;
-      const chunks = [];
-      for await (const chunk of request) {
-        size += chunk.length;
-        if (size > MAX_BODY_BYTES) {
-          json(response, 413, { error: "Request exceeds 8192 bytes." });
-          request.resume();
-          return;
-        }
-        chunks.push(chunk);
-      }
-      let input;
-      try {
-        input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-      } catch (error) {
-        if (!(error instanceof SyntaxError)) throw error;
-        return json(response, 400, { error: "Malformed JSON." });
-      }
-      return json(response, 200, assessChange(input));
+      return json(response, 200, buildDashboard(dashboardOptions(searchParams)));
     } catch (error) {
       if (error instanceof ValidationError) return json(response, 400, { error: error.message });
-      console.error("Request failed:", error);
+      console.error("Request failed:", error.message);
       if (!response.headersSent) json(response, 500, { error: "Internal server error." });
       else response.destroy();
     }

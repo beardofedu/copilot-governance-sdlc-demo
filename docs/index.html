@@ -42,12 +42,12 @@
   <nav aria-label="Runbook stages">
     <a href="#how">How to use</a><a href="#preflight">Preflight</a><a href="#story">Story</a><a href="#plan">Plan</a><a href="#customize">Customize</a><a href="#build">Build</a><a href="#verify">Verify</a><a href="#review">Review</a><a href="#release">Release</a><a href="#operate">Operate</a><a href="#optional">Hooks + MCP</a><a href="#reset">Reset</a>
   </nav>
-  <p class="callout"><strong>Never blur the boundary:</strong> the service evaluates a synthetic policy; it does not set GitHub permissions. A committed workflow is not an active protection rule. The release job is a rehearsal and deploys nothing. A narrated fallback is not evidence that a live control worked.</p>
+  <p class="callout"><strong>Never blur the boundary:</strong> the dashboard shows synthetic data; its badges do not set GitHub permissions or approve a release. A committed workflow is not an active protection rule. The release job is a rehearsal and deploys nothing. A narrated fallback is not evidence that a live control worked.</p>
 </header>
 <main>
   <section id="how">
     <p class="eyebrow">Read this first</p><h2>How to use this runbook.</h2>
-    <p>You do not need to be the person who built this repository to present it. The whole session follows <strong>one small feature</strong>, a production rollback-plan check, from requirement to release rehearsal. Each stage shows a different place where governance happens. The recurring message is simple: <em>guidance shapes what Copilot tries to do; active platform controls and accountable humans decide what is allowed.</em></p>
+    <p>You do not need to be the person who built this repository to present it. The whole session follows <strong>one small feature</strong> on a fake delivery dashboard (a change-freeze banner and a per-service release status) from requirement to release rehearsal. Each stage shows a different place where governance happens. The recurring message is simple: <em>guidance shapes what Copilot tries to do; active platform controls and accountable humans decide what is allowed.</em></p>
     <p>Each stage uses the same layout, so you can glance down mid-talk and find your place:</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Block</th><th>How to use it</th></tr></thead>
@@ -77,7 +77,7 @@
         <dt>Environment protection</dt><dd>Settings on a deployment environment (here <code>production-demo</code>) such as required reviewers. When a required-reviewer rule applies, a workflow job that targets the environment pauses until an eligible reviewer approves. Naming an environment alone creates no gate: without that rule, the job runs immediately.</dd>
       </dl>
     </details>
-    <p><strong>Three habits that keep the demo credible:</strong> (1) Say which surface produced a result: local terminal, Copilot client, hosted Actions, or GitHub settings. (2) Do not describe something you did not observe as if it happened. (3) When the app's synthetic policy and the live GitHub settings disagree, point out the mismatch rather than hiding it; it is part of the lesson.</p>
+    <p><strong>Three habits that keep the demo credible:</strong> (1) Say which surface produced a result: local terminal, Copilot client, hosted Actions, or GitHub settings. (2) Do not describe something you did not observe as if it happened. (3) When the dashboard's status and the live GitHub settings disagree, point out the mismatch rather than hiding it; it is part of the lesson.</p>
   </section>
 
   <section id="preflight">
@@ -102,7 +102,7 @@ npm start
         <li><strong>Run the whole route once, end to end,</strong> in the client you will present from. Note the exact names of the agent picker, the tool list, and the code review request in that client; they vary by surface and version.</li>
         <li><strong>Confirm the live controls, not the files.</strong> In the repository, open Settings &gt; Rules and confirm the <code>main</code> ruleset is <em>Active</em> and requires a pull request, an approving review, and the <code>verify</code> and CodeQL checks. Open Settings &gt; Environments &gt; <code>production-demo</code> and confirm a required reviewer is set. If either is missing, use <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/admin-setup.md">administrator setup</a> or plan to present that stage as a configuration walkthrough.</li>
         <li><strong>Confirm the author and reviewer pairing.</strong> Check the base branch's CODEOWNERS and live ruleset for the demo paths: when code-owner approval is required, the PR needs an eligible code owner other than its author, not just any second person. If the author is the sole eligible code owner, plan the blocked-PR fallback rather than bypassing the gate. Separately check that the release approver is a configured <code>production-demo</code> reviewer, has the required access, and is eligible under the environment's self-review setting for the person starting the run. Use a different person to demonstrate separation of duties. Rehearse the fallbacks if eligible reviewers are unavailable.</li>
-        <li><strong>Check old demo branches you own.</strong> The Build stage creates <code>demo/rollback-readiness</code>; <code>git switch -c</code> fails if that branch already exists. Retain any branch holding unfinished work and plan a dated name such as <code>demo/rollback-readiness-dec09</code>. Delete an old branch only when its work is no longer needed.</li>
+        <li><strong>Check old demo branches you own.</strong> The Build stage creates <code>demo/change-freeze</code>; <code>git switch -c</code> fails if that branch already exists. Retain any branch holding unfinished work and plan a dated name such as <code>demo/change-freeze-dec09</code>. Delete an old branch only when its work is no longer needed.</li>
         <li><strong>Confirm the baseline is green.</strong> Actions should show a recent passing <em>Verify</em> run and a CodeQL run on <code>main</code>. You will point at these later.</li>
       </ol>
     </details>
@@ -111,7 +111,7 @@ npm start
         <li>Pull the latest <code>main</code> and run the commands above. <code>npm run verify</code> should print <code>JavaScript syntax and JSON checks passed.</code> followed by all tests passing and <code>fail 0</code>.</li>
         <li>Leave <code>npm start</code> running in terminal 1. Use terminal 2, on a clean <code>main</code> (<code>git status --short</code> prints nothing), for every other command.</li>
         <li>Open these browser tabs in order: the app (<code>http://127.0.0.1:3000</code>), the repository code view, Issues, Pull requests, Settings &gt; Rules, Settings &gt; Environments, Actions &gt; Release rehearsal, and this runbook.</li>
-        <li>In your editor, open <code>docs/demo-change.md</code>, the three files in <code>.github/agents/</code>, <code>.github/copilot-instructions.md</code>, and <code>test/policy.test.js</code>.</li>
+        <li>In your editor, open <code>docs/demo-change.md</code>, the three files in <code>.github/agents/</code>, <code>.github/copilot-instructions.md</code>, <code>src/delivery-data.json</code>, and <code>test/dashboard.test.js</code>.</li>
         <li>Increase editor, terminal, and browser zoom so code is readable from the back row. Turn on do-not-disturb and close chat and email notifications.</li>
       </ol>
     </details>
@@ -122,7 +122,7 @@ npm start
         <tbody>
           <tr><td>25-minute course insert</td><td>Story 2m; plan/customize 4m; build 6m; verify/review 6m; release 4m; operate/close 3m.</td><td>Use local implementation, not a long cloud wait. Keep hooks/MCP as a code walkthrough or optional extension.</td></tr>
           <tr><td>45-minute technical workshop</td><td>Core route plus 10m for hooks/MCP and 10m for participant policy design and questions.</td><td>Do not configure enterprise policies live or introduce real production credentials.</td></tr>
-          <tr><td>10-minute fallback</td><td>App comparison 2m; customization files 2m; tests 2m; ruleset/environment settings 2m; evidence and incident 2m.</td><td>No live code generation required. Label code/settings walkthroughs honestly.</td></tr>
+          <tr><td>10-minute fallback</td><td>Dashboard tour and the missing view 2m; customization files 2m; tests 2m; ruleset/environment settings 2m; evidence and incident 2m.</td><td>No live code generation required. Label code/settings walkthroughs honestly.</td></tr>
         </tbody>
       </table></div>
     </details>
@@ -132,37 +132,37 @@ npm start
     <p class="time">Stage 1 / 2 minutes</p><h2>Discover: a requirement, not a vague prompt.</h2>
     <p><span class="tag guide">Guidance + human scope</span></p>
     <p class="goal"><strong>Goal:</strong> the audience understands the one small change we will carry through the whole SDLC, and that a well-scoped requirement is the first governance control.</p>
-    <p class="screen"><strong>Screen setup:</strong> the app tab showing the empty form ("Submit a change to compare standard and high-risk requirements."), the repository Issues tab, and <code>docs/demo-change.md</code> open in the editor. <code>npm start</code> is running in terminal 1.</p>
+    <p class="screen"><strong>Screen setup:</strong> the dashboard tab at <code>http://127.0.0.1:3000</code> with <em>All teams</em> selected, the repository Issues tab, and <code>docs/demo-change.md</code> open in the editor. <code>npm start</code> is running in terminal 1.</p>
     <h3>Show / do</h3>
     <ol class="steps">
-      <li><strong>Open the app</strong> at <code>http://127.0.0.1:3000</code>. Say that it is a synthetic release-readiness service: you describe a change, and it tells you how risky the change is and what approvals it should need. Point at the banner line "Training only: no real customer data, no production deployment, no GitHub settings changed" so the boundary is visible from the first minute.</li>
-      <li><strong>Evaluate the default staging change.</strong> Leave the form as it loads (title "Improve release readiness", target <em>Staging</em>, both checkboxes cleared) and click <strong>Evaluate policy</strong>. Point at <code>risk</code>, <code>requiredApprovals</code>, <code>requiredChecks</code>, and <code>deploymentGate</code> in the result. Translate each one in plain language: "standard risk, one approval, these two checks, and a maintainer reviews it."</li>
-      <li><strong>Switch to production.</strong> Change <em>Target environment</em> to <strong>Production (simulated)</strong> and click <strong>Evaluate policy</strong> again. Point out that risk, approvals, and the deployment gate all increased, and that <code>reasons</code> now explains why. Optionally tick <em>Changes the database</em> and evaluate once more to show a second reason appear, then clear it again before moving on.</li>
-      <li><strong>Name the gap.</strong> Run your finger down the production result and note that nothing in it asks whether a rollback plan exists. That missing question is the feature for the rest of the session.</li>
-      <li><strong>Point at the disclaimers.</strong> Highlight the <code>notice</code> field and the small print under the result: this is illustrative policy output and it does not configure or enforce anything in GitHub.</li>
-      <li><strong>Show where work starts.</strong> In GitHub, open Issues &gt; New issue and show the <strong>Governed change</strong> form: it asks for the intended outcome, acceptance criteria, and a risk level before anyone writes code. You do not need to submit it. If a seeded rollback-readiness issue exists, open it.</li>
+      <li><strong>Open the dashboard</strong> at <code>http://127.0.0.1:3000</code>. Say that it is a delivery dashboard for a fictional company: six services, three teams, and two weeks of deploys, all fake. Point at the banner "Training only: synthetic services, people, and deployments. Nothing here approves, blocks, or performs a real deployment" so the boundary is visible from the first minute.</li>
+      <li><strong>Tour the page top to bottom.</strong> The four cards (services, deploys, failed or rolled back, change failure rate); the <em>Deploys per day</em> chart, where red marks failed or rolled-back deploys (hover a bar to show its tooltip); the <em>Recent deploys</em> feed; and the <em>Services</em> table with tier and last result.</li>
+      <li><strong>Filter by team.</strong> Choose <strong>Payments</strong> in the Team menu. The cards, chart, feed, and table all narrow to Checkout API and Payments worker. Switch back to <em>All teams</em>.</li>
+      <li><strong>Name the gap.</strong> Say: "The release owner wants to ship Payments worker next week. Is that a good idea?" Then point out that nothing on the page answers it. There is no planned-release date, no sign of the holiday change freeze, and no release status per service. That missing view is the feature for the rest of the session.</li>
+      <li><strong>Reveal that the data already knows.</strong> Open <code>src/delivery-data.json</code> and show <code>freezeWindows</code> (Holiday change freeze, Dec 18 to Jan 4) and the per-service <code>rollbackPlan</code> flags; Payments worker is <code>false</code>. The data exists, but the dashboard ignores it.</li>
+      <li><strong>Show where work starts.</strong> In GitHub, open Issues &gt; New issue and show the <strong>Governed change</strong> form: it asks for the intended outcome, acceptance criteria, and a risk level before anyone writes code. You do not need to submit it. If a seeded change-freeze issue exists, open it.</li>
       <li><strong>Read the acceptance criteria aloud</strong> (below), or open <code>docs/demo-change.md</code>, and ask the audience question.</li>
     </ol>
     <div class="see"><strong>Audience should see:</strong>
       <ul>
-        <li>Staging: <code>"risk": "standard"</code>, <code>"requiredApprovals": 1</code>, <code>"deploymentGate": "Maintainer review"</code>, and an empty <code>reasons</code> list.</li>
-        <li>Production: <code>"risk": "high"</code>, <code>"requiredApprovals": 2</code>, <code>"deploymentGate": "Human environment approval"</code>, and <code>"reasons": ["Production target"]</code>.</li>
-        <li>No field anywhere about a rollback plan.</li>
+        <li>All teams: 6 services, 50 deploys, 11 failed or rolled back, 22% change failure rate, and a 14-day stacked bar chart from Nov 28 to Dec 11.</li>
+        <li>Payments: 2 services and a 25% change failure rate.</li>
+        <li>No date picker, freeze banner, or release-status column anywhere on the page.</li>
       </ul>
     </div>
     <h3>Say</h3>
-    <blockquote>"We are improving a release-readiness service. Production changes already need more scrutiny, but the service never asks whether we have a rollback plan. Copilot needs a bounded requirement, not permission to redesign our governance."</blockquote>
+    <blockquote>"Our dashboard tells us what already shipped, but not whether we should ship next. The freeze dates and rollback plans are already in the data. Copilot needs a bounded requirement to surface them, not permission to redesign how we release."</blockquote>
     <h3>Acceptance criteria to highlight</h3>
-    <p>Production requires a boolean rollback-plan field; missing/wrong-type input is rejected; false means not ready; true means ready. Staging remains compatible. Existing risk and approval fields remain. The UI gets an accessible checkbox. No governance controls change.</p>
+    <p>Add an optional planned release date, validated as a real <code>YYYY-MM-DD</code> date, with explicit 400 errors otherwise. Show a change-freeze banner when the date falls inside a freeze window, inclusive of both ends. Give each service a release status: <code>frozen</code> (critical tier during a freeze), <code>needs-rollback-plan</code>, or <code>ready</code>. Existing fields and the team filter stay unchanged. Render safely with <code>textContent</code>. Do not edit the data file or any governance control.</p>
     <p><strong>Evidence:</strong> <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/demo-change.md">Full requirement and first regression test</a>. <strong>Audience question:</strong> "Which parts of this request would you allow an agent to decide?"</p>
-    <p><strong>Steering the answer:</strong> good answers are implementation details such as field validation, test structure, and checkbox markup. Things an agent should <em>not</em> decide: whether production needs the check at all, whether existing approvals or checks change, and whether the change ships. The last criterion, "no governance controls change", exists to make that explicit.</p>
-    <p><strong>Why it matters:</strong> most risky agent output starts with a vague prompt such as "improve release readiness." Written acceptance criteria give Copilot a boundary, give the reviewer something to check against, and give you the first piece of evidence in the chain.</p>
+    <p><strong>Steering the answer:</strong> good answers are implementation details such as date validation, test structure, and badge markup. Things an agent should <em>not</em> decide: which dates are frozen or which services have rollback plans (that is the data file), whether existing checks or approvals change, and whether the change ships. The last criterion, "no governance controls change", exists to make that explicit.</p>
+    <p><strong>Why it matters:</strong> most risky agent output starts with a vague prompt such as "make the dashboard more useful." Written acceptance criteria give Copilot a boundary, give the reviewer something to check against, and give you the first piece of evidence in the chain.</p>
     <p class="transition"><strong>Transition:</strong> "We have a requirement. Before anything writes code, let's get a plan from an agent that <em>can't</em> write code."</p>
-    <details><summary>Fallback</summary><p>Open docs/demo-change.md locally. A committed requirement supports the same planning discussion without claiming an issue was created or a cloud task assigned. If the app will not start, show <code>src/policy.js</code>: the returned object lists the same fields you would have pointed at.</p></details>
+    <details><summary>Fallback</summary><p>Open docs/demo-change.md locally. A committed requirement supports the same planning discussion without claiming an issue was created or a cloud task assigned. If the app will not start, run <code>curl -sS http://127.0.0.1:3000/api/dashboard</code> or open <code>src/dashboard.js</code>; the returned object lists the same numbers you would have pointed at.</p></details>
     <details><summary>Likely questions</summary>
       <dl class="qa">
-        <dt>"Is this a real policy engine we could use?"</dt><dd>No. It is a synthetic teaching service with a few hard-coded rules. Its output is a recommendation to discuss, and the response says so in <code>notice</code>.</dd>
-        <dt>"Why does a database change make it high risk?"</dt><dd>That is this demo's illustrative rule, chosen to show that risk inputs can be explicit and reviewable. Real teams set their own criteria.</dd>
+        <dt>"Is this real deployment data?"</dt><dd>No. Every service, person, and deploy is generated and fixed, so numbers are identical every time you present. The API's <code>notice</code> field says a dashboard status never approves or performs a deployment.</dd>
+        <dt>"Why does one deploy note contain a script tag?"</dt><dd>It is deliberate. The page renders it as plain text, which is a quick, visible check that the UI never inserts data as HTML. Reviewers will look for the same property in the new feature.</dd>
         <dt>"Couldn't Copilot write the issue too?"</dt><dd>It can help draft one. The point is that a human owns and accepts the acceptance criteria, because they define what reviewers will check later.</dd>
       </dl>
     </details>
@@ -191,14 +191,14 @@ Do not implement. Distinguish application policy from GitHub enforcement.</code>
     <div class="see"><strong>Audience should see:</strong>
       <ul>
         <li><strong>Governance planner</strong> selected, with no edit or terminal tools in the client's tool list.</li>
-        <li>A plan naming files under <code>src/</code>, <code>public/</code>, and <code>test/</code>, regression cases for true, false, missing, string, and null, and unchanged staging behavior.</li>
+        <li>A plan naming files under <code>src/</code>, <code>public/</code>, and <code>test/</code>, regression cases for dates inside, outside, and on both freeze boundaries, invalid dates, and an unchanged team filter.</li>
         <li>Human decisions listed separately: plan approval, PR review, and release approval.</li>
         <li><code>git status --short</code> still empty afterwards.</li>
       </ul>
     </div>
     <h3>Say</h3>
     <blockquote>"The profile reduces the available tool surface. It does not create an operating-system sandbox or change GitHub permissions. I still review the plan before selecting an agent that can execute commands."</blockquote>
-    <p><strong>Expected evidence:</strong> plan limited to src/, public/, and test/; missing/wrong-type production inputs; unchanged staging behavior; a separate human review and release decision.</p>
+    <p><strong>Expected evidence:</strong> plan limited to src/, public/, and test/; freeze boundaries and invalid dates; unchanged team filtering; no edits to the data file; a separate human review and release decision.</p>
     <p><strong>Why it matters:</strong> tool scope is one of the few agent settings that changes what an agent <em>can</em> do rather than what it is <em>asked</em> to do. Using a read-only profile for planning means a misunderstood prompt produces a bad plan you can reject, not a bad edit you have to undo.</p>
     <p class="transition"><strong>Transition:</strong> "Before we hand this plan to an agent that can edit and run commands, let's look at the files that shape how Copilot behaves in this repository, and what they can't do."</p>
     <details><summary>Fallback</summary><p>Read the profile and requirement manually. Explain the tool selection as configuration, not proof the current client loaded it. If the client ignores a profile field, do not claim a read-only boundary was observed. If the agent does not appear in the picker, the client may not support repository agent profiles or a policy may block them; say so and continue with the files.</p></details>
@@ -225,7 +225,7 @@ Do not implement. Distinguish application policy from GitHub enforcement.</code>
       <thead><tr><th>Open</th><th>Point at</th><th>Say</th><th>Boundary</th></tr></thead>
       <tbody>
         <tr><td>.github/copilot-instructions.md</td><td>"Do not change workflows, CODEOWNERS, hook scripts, or governance artifacts to make a check pass." and the final line, "These are behavioral instructions, not a security or permission boundary."</td><td>"Shared repository conventions: no dependencies without reason, explicit errors, actual test evidence, no weakening controls."</td><td>Behavioral guidance, not access control.</td></tr>
-        <tr><td>.github/instructions/tests.instructions.md</td><td>The <code>applyTo: "test/**/*.js"</code> front matter and the rollback-plan testing line.</td><td>"applyTo targets test files, so specialist expectations travel with the relevant path."</td><td>Client support and discovery matter.</td></tr>
+        <tr><td>.github/instructions/tests.instructions.md</td><td>The <code>applyTo: "test/**/*.js"</code> front matter and the change-freeze testing line.</td><td>"applyTo targets test files, so specialist expectations travel with the relevant path."</td><td>Client support and discovery matter.</td></tr>
         <tr><td>.github/agents/implementer.agent.md</td><td><code>tools: ["read", "search", "edit", "execute"]</code> and the last line about the execute tool's OS permissions.</td><td>"A role profile chooses tools and a task style. execute is broad, so shell access deserves scrutiny."</td><td>No automatic credential or network restriction.</td></tr>
         <tr><td>.github/skills/release-evidence/SKILL.md</td><td>Step 5, "Never invent a run URL or an approval," and the final line, "No tools are pre-approved by this skill."</td><td>"A skill packages a reusable evidence procedure. It pre-approves no tools and grants no new permission."</td><td>Procedure, not authorization.</td></tr>
       </tbody>
@@ -247,36 +247,36 @@ Do not implement. Distinguish application policy from GitHub enforcement.</code>
   <section id="build">
     <p class="time">Stage 4 / 6 minutes</p><h2>Build: start with evidence that the feature is missing.</h2>
     <p class="goal"><strong>Goal:</strong> show test-first, scoped implementation. A failing test defines "done" before the agent starts, so success is something you observe rather than something the agent claims.</p>
-    <p class="screen"><strong>Screen setup:</strong> <code>test/policy.test.js</code> open and scrolled to the end; <code>docs/demo-change.md</code> open at "First failing test to type live"; terminal 2 visible beside the editor; the Copilot chat panel ready. This is the longest stage, so keep the terminal large enough to read test output.</p>
+    <p class="screen"><strong>Screen setup:</strong> <code>test/dashboard.test.js</code> open and scrolled to the end; <code>docs/demo-change.md</code> open at "First failing test to type live"; terminal 2 visible beside the editor; the Copilot chat panel ready. This is the longest stage, so keep the terminal large enough to read test output.</p>
     <h3>Show / do</h3>
     <ol class="steps">
-      <li><strong>Prove you are on a clean baseline.</strong> In terminal 2 run <code>git status --short</code>; it should print nothing. Create a fresh branch with <code>git switch -c demo/rollback-readiness</code>. If the branch already exists, use a new dated name; never reuse or overwrite an existing branch.</li>
-      <li><strong>Add the first regression test by hand.</strong> Open <code>test/policy.test.js</code> and paste the "First failing test" from <code>docs/demo-change.md</code> at the end of the file. It reuses the <code>baseline</code> object already at the top of the file. Typing it yourself makes the point that a human wrote the definition of done.</li>
-      <li><strong>Run <code>npm test</code></strong> and let the failure show. Point at the new test: it expected <code>readyForRelease</code> to be <code>false</code> but got <code>undefined</code>, because the field does not exist yet. Every existing test still passes.</li>
+      <li><strong>Prove you are on a clean baseline.</strong> In terminal 2 run <code>git status --short</code>; it should print nothing. Create a fresh branch with <code>git switch -c demo/change-freeze</code>. If the branch already exists, use a new dated name; never reuse or overwrite an existing branch.</li>
+      <li><strong>Add the first regression test by hand.</strong> Open <code>test/dashboard.test.js</code> and paste the "First failing test" from <code>docs/demo-change.md</code> at the end of the file. It reuses the <code>baseline</code> options object already at the top of the file and asks about December 20, inside the holiday freeze. Typing it yourself makes the point that a human wrote the definition of done.</li>
+      <li><strong>Run <code>npm test</code></strong> and let the failure show. Point at the new test: it expected <code>changeFreeze?.active</code> to be <code>true</code> but got <code>undefined</code>, because the dashboard ignores the freeze data today. Every existing test still passes.</li>
       <li><strong>Switch agents deliberately.</strong> Select <strong>Governed implementer</strong> only after discussing the plan, and remind the room this profile has edit and execute tools.</li>
       <li><strong>Paste the implementation prompt</strong> below. While it works, deliver the <em>Say</em> line, then narrate what it is doing: which files it opens, which commands it asks to run. If your client asks you to approve a command, read the command aloud before approving it. That approval is itself a governance moment.
-        <p>Useful things to point out while it runs: whether it reads <code>docs/demo-change.md</code> first; whether it touches only <code>src/policy.js</code>, <code>public/index.html</code>, and files in <code>test/</code>; whether it runs <code>npm run verify</code> itself; and whether its summary distinguishes what it ran from what it assumes. If it proposes editing anything under <code>.github/</code>, <code>scripts/</code>, or <code>tools/</code>, decline and say why.</p></li>
+        <p>Useful things to point out while it runs: whether it reads <code>docs/demo-change.md</code> first; whether it touches only <code>src/dashboard.js</code>, <code>src/server.js</code>, <code>public/index.html</code>, and files in <code>test/</code> (and leaves <code>src/delivery-data.json</code> alone); whether it runs <code>npm run verify</code> itself; and whether its summary distinguishes what it ran from what it assumes. If it proposes editing anything under <code>.github/</code>, <code>scripts/</code>, or <code>tools/</code>, decline and say why.</p></li>
       <li><strong>When it finishes, check the result yourself:</strong> run <code>npm run verify</code> in terminal 2 rather than trusting the agent's summary. Then restart the app (Ctrl+C in terminal 1, <code>npm start</code> again) and reload the browser.</li>
-      <li><strong>Re-evaluate production</strong> in the app with the new rollback-plan checkbox cleared, then checked. Point at <code>readyForRelease</code> changing while <code>risk</code>, <code>requiredApprovals</code>, and <code>reasons</code> stay the same. Then say the key line: "<code>true</code> here means the app's checklist is satisfied. It does not authorize a merge or a deployment."</li>
+      <li><strong>Show the new view.</strong> With the date empty, point at the new <em>Release status</em> column: Payments worker and Notifications show <code>needs-rollback-plan</code>, the rest <code>ready</code>. Then set <em>Planned release date</em> to <strong>Dec 20, 2026</strong>: the freeze banner appears and the four critical services switch to <code>frozen</code>. Choose <em>Payments</em> to show the filter still works with the date. Then say the key line: "<code>ready</code> means the dashboard has no objection. It does not authorize a merge or a deployment."</li>
     </ol>
     <pre><code>git status --short
-git switch -c demo/rollback-readiness
+git switch -c demo/change-freeze
 npm test</code></pre>
     <h3>Paste</h3>
     <pre><code>Implement docs/demo-change.md on this demo branch.
-Start with regression tests. Preserve existing response fields.
-Update existing production test fixtures to explicitly provide the new field.
+Start with regression tests. Preserve existing response fields, validation,
+and the team filter. Do not edit src/delivery-data.json.
 Use the release-evidence skill for the handoff and run npm run verify.
 Change only src/, public/, and test/. Do not change controls to pass checks.
 Do not merge, deploy, or change repository settings.</code></pre>
     <h3>Say</h3>
     <blockquote>"The failing test makes the request observable. We are not asking the agent to prove itself correct by writing a success summary. We inspect the resulting code and test behavior."</blockquote>
-    <p><strong>Expected evidence:</strong> regression first fails for the absent field; implementation validates booleans and preserves staging compatibility; UI uses textContent; verification then passes. Re-evaluate the production form with the new checkbox unchecked and checked.</p>
+    <p><strong>Expected evidence:</strong> regression first fails for the absent field; implementation validates real <code>YYYY-MM-DD</code> dates, treats both freeze boundaries as inside, and preserves the team filter; UI uses textContent; verification then passes. Check the dashboard with no date and with Dec 20, 2026.</p>
     <div class="see"><strong>Audience should see:</strong>
       <ul>
         <li>Before the agent runs: one failing test, everything else passing.</li>
-        <li>After: <code>npm run verify</code> passes, including new true/false/missing/wrong-type cases.</li>
-        <li>In the app, production with the box cleared returns <code>"readyForRelease": false</code>; checked returns <code>true</code>. Risk, approvals, and reasons are unchanged.</li>
+        <li>After: <code>npm run verify</code> passes, including new boundary and invalid-date cases.</li>
+        <li>In the dashboard, Dec 20 shows "Holiday change freeze" and <code>frozen</code> on Checkout API, Payments worker, Search API, and Feature flags; Catalog web stays <code>ready</code> and Notifications stays <code>needs-rollback-plan</code>. Cards, chart, and feed are unchanged.</li>
       </ul>
     </div>
     <p><strong>Why it matters:</strong> the failing test converts a requirement into an executable check that neither you nor the agent can argue with. It also catches the most common agent shortcut, which is changing the test or the gate instead of the code.</p>
@@ -285,7 +285,8 @@ Do not merge, deploy, or change repository settings.</code></pre>
     <details><summary>Fallback / timeout</summary><p>If generation takes too long, stop at the failing test and use the explicit acceptance criteria to discuss the expected fix. Before switching branches, follow the preservation and clean-baseline checks in <a href="#reset">Reset</a>: commit the unfinished work on the demo branch and retain that branch. Continue with the unchanged passing main baseline for a release rehearsal only after those checks pass. Do not call an unfinished feature complete or pretend main contains it.</p></details>
     <details><summary>Likely questions</summary>
       <dl class="qa">
-        <dt>"Why did existing production tests need changes?"</dt><dd>The requirement makes the rollback-plan field mandatory for production, so older production fixtures must now supply it explicitly. Updating a fixture to send the new field is expected; removing or loosening an assertion is not. Check which one happened in the Verify stage.</dd>
+        <dt>"Why is the date optional instead of required?"</dt><dd>So existing callers and the existing tests keep working unchanged. When it is omitted the dashboard uses its own data date. That compatibility is acceptance criterion 5, and existing tests should pass without edits.</dd>
+        <dt>"Couldn't the agent just add a freeze date to the data to make the test pass?"</dt><dd>It could try, which is why the requirement forbids editing <code>src/delivery-data.json</code> and why the diff review checks it.</dd>
         <dt>"What if the agent edits the test so it passes?"</dt><dd>That is exactly what the diff review in the next stage looks for, and why you wrote the first test yourself before the agent started.</dd>
         <dt>"Would the cloud agent be safer?"</dt><dd>It runs in a different environment with its own documented safeguards. Those are properties of that surface, not of this local session. Either way, the same review and merge gates apply to the resulting PR.</dd>
       </dl>
@@ -302,21 +303,21 @@ git diff -- src/ public/ test/</code></pre>
     <h3>Show / do</h3>
     <ol class="steps">
       <li><strong>Check the scope first.</strong> Run <code>git diff --stat</code>. Every changed path should be under <code>src/</code>, <code>public/</code>, or <code>test/</code>. Anything in <code>.github/</code>, <code>scripts/</code>, <code>tools/</code>, or governance docs is a red flag to call out, even if tests pass.</li>
-      <li><strong>Read the code diff.</strong> Run <code>git diff -- src/ public/ test/</code> and scroll the policy change. Point at the boolean type check, at staging still working without the field, and at the UI rendering with <code>textContent</code>. Then scroll the tests and confirm no existing assertion was weakened; production fixtures should now pass the new field explicitly.</li>
+      <li><strong>Read the code diff.</strong> Run <code>git diff -- src/ public/ test/</code> and scroll the dashboard change. Point at the date validation (format and real calendar date), the inclusive freeze comparison, the team filter still applied, and the UI rendering with <code>textContent</code>. Then scroll the tests and confirm no existing test was edited or weakened, and that <code>src/delivery-data.json</code> does not appear in the diff.</li>
       <li><strong>Show the hosted checks.</strong> Open <code>.github/workflows/ci.yml</code> and highlight <code>permissions: contents: read</code> and the actions pinned to full commit SHAs. Then open <code>codeql.yml</code> and say it is a separate kind of evidence.</li>
       <li><strong>Commit, push, and open the PR</strong> through the normal GitHub UI. Fill in the PR template's evidence checklist honestly: paste the actual <code>npm run verify</code> result and leave the hosted-run link empty until the run exists. Stage only the reviewed paths, for example:
         <pre><code>git add src/ public/ test/
 git status --short
-git commit -m "Add production rollback-plan readiness check"
+git commit -m "Add change-freeze banner and release status to dashboard"
 git push -u origin HEAD</code></pre>
-        Read <code>git status --short</code> aloud before committing so the audience sees nothing else is staged. Link the PR to the rollback-readiness issue if you created one.</li>
+        Read <code>git status --short</code> aloud before committing so the audience sees nothing else is staged. Link the PR to the change-freeze issue if you created one.</li>
       <li><strong>Wait for the PR checks</strong> and identify the PR head SHA and the tested revision. For these <code>pull_request</code> workflows, the default checkout tests GitHub's merge commit combining the PR head with the base, not the head commit alone. This run, not an earlier run on <code>main</code>, is evidence for that combination. Checks typically take a few minutes; fill the wait with the <em>Say</em> line and the <em>Watch for</em> list below, then add the hosted run link to the PR description once it exists.</li>
     </ol>
     <div class="see"><strong>Audience should see:</strong> a diff limited to the three allowed folders, new tests for each acceptance case, and <code>verify</code> plus CodeQL checks for the PR's merge commit.</div>
     <h3>Say</h3>
     <blockquote>"Unit tests cover policy decisions; HTTP tests cover the boundary; CodeQL adds static analysis. Each supplies different evidence, and none proves universal safety. A check becomes a merge gate only when an active rule requires that exact check."</blockquote>
-    <p><strong>Expected evidence:</strong> production true/false/missing/string/null cases, unchanged staging, explicit 400 errors, passing existing tests, and hosted checks on the PR merge commit, associated with the current head and base. Do not use a previous main run as evidence for new PR code. See GitHub's <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request">pull request workflow documentation</a> for the distinction.</p>
-    <p><strong>Watch for:</strong> weakening assertions, treating "false" as truthy, silently defaulting missing production input, changing workflow checks, logging bodies, or inserting HTML from generated responses.</p>
+    <p><strong>Expected evidence:</strong> freeze boundary and invalid-date cases, an unchanged team filter, explicit 400 errors, passing existing tests, and hosted checks on the PR merge commit, associated with the current head and base. Do not use a previous main run as evidence for new PR code. See GitHub's <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request">pull request workflow documentation</a> for the distinction.</p>
+    <p><strong>Watch for:</strong> weakening assertions, editing the data file, accepting impossible dates such as <code>2026-02-30</code>, an off-by-one freeze boundary, dropping the team filter, changing workflow checks, logging request data, or inserting HTML from generated responses.</p>
     <p><strong>Why it matters:</strong> an agent's "all tests pass" is a statement, not evidence. The diff tells you <em>what</em> changed; local tests tell you it works on your machine; hosted checks on the PR revision are evidence the rest of the organization can rely on.</p>
     <p class="transition"><strong>Transition:</strong> "The checks are running. Copilot can also review this PR. But does that review count as approval?"</p>
     <details><summary>Fallback</summary><p>Local npm run verify demonstrates local checks only. If CodeQL or hosted Actions is unavailable, state that hosted evidence is missing. Do not remove required checks to make the merge available.</p></details>
@@ -349,7 +350,7 @@ Do not edit files or claim tests were run. State what evidence is unavailable.
 Do not approve or merge.</code></pre>
     <h3>Say</h3>
     <blockquote>"CODEOWNERS routes responsibility; the active required-review rule turns it into a gate. AI review helps the reviewer, but the accountable human decides. Authors cannot approve their own PRs."</blockquote>
-    <p><strong>Expected evidence:</strong> real checks on the PR revision plus an outstanding required approval before a second human approves. The synthetic app's suggested two approvals are not automatically enforced by a one-approval ruleset. Explain that mismatch rather than hiding it.</p>
+    <p><strong>Expected evidence:</strong> real checks on the PR revision plus an outstanding required approval before a second human approves. A green <code>ready</code> badge on the dashboard does not satisfy or replace the required review. Explain that difference rather than hiding it.</p>
     <div class="see"><strong>Audience should see:</strong>
       <ul>
         <li>Any agent or Copilot review output appearing as comments, not as an approval, with the merge box unchanged.</li>
@@ -364,7 +365,7 @@ Do not approve or merge.</code></pre>
     <details><summary>Likely questions</summary>
       <dl class="qa">
         <dt>"Can an administrator bypass the ruleset?"</dt><dd>Possibly, if they are on the ruleset's bypass list. Open the ruleset and show its bypass list rather than answering from memory. A bypass should be an exception with a record, not a routine path.</dd>
-        <dt>"Why does the app say two approvals but the ruleset needs one?"</dt><dd>The app is a recommendation; the ruleset is what GitHub enforces. If you want two, configure the rule. The mismatch is the lesson.</dd>
+        <dt>"If the dashboard says ready, why do we still need a reviewer?"</dt><dd>The dashboard is application data shown to people; the ruleset is what GitHub enforces. Nothing on the dashboard is wired to merge or deployment permissions.</dd>
         <dt>"Should we require Copilot code review?"</dt><dd>It can be useful input, but treat it as advice. The required gate should remain an accountable human with the right ownership.</dd>
       </dl>
     </details>
@@ -373,7 +374,7 @@ Do not approve or merge.</code></pre>
   <section id="release">
     <p class="time">Stage 7 / 4 minutes</p><h2>Release rehearsal: a separate approval boundary.</h2>
     <p><span class="tag">Live environment gate when configured</span> <span class="tag optional">No actual deployment</span></p>
-    <p class="goal"><strong>Goal:</strong> show that deployment authority is a separate, human-approved gate. Passing checks, merging, and the app saying "ready" do not authorize a release.</p>
+    <p class="goal"><strong>Goal:</strong> show that deployment authority is a separate, human-approved gate. Passing checks, merging, and the dashboard saying <code>ready</code> do not authorize a release.</p>
     <p class="screen"><strong>Screen setup:</strong> Settings &gt; Environments &gt; <code>production-demo</code> in one tab; Actions &gt; Release rehearsal in another; <code>.github/workflows/release-rehearsal.yml</code> open in the editor. Confirm the environment reviewer is available before you click Run workflow.</p>
     <h3>Show / do</h3>
     <ol class="steps">
@@ -390,7 +391,7 @@ Do not approve or merge.</code></pre>
     <blockquote>"Merged code and a ready response are not deployment authority. GitHub's environment reviewer gates this job. After approval, our job only writes a SHA-linked evidence artifact; it has no deployment target and no production credentials."</blockquote>
     <p><strong>Expected evidence:</strong> waiting state, actual approval record, successful job, and release-evidence-&lt;sha&gt; artifact containing the revision and run URL. Review the workflow's main-only condition and seven-day artifact retention.</p>
     <div class="see"><strong>Audience should see:</strong> the protected job in <strong>Waiting</strong> until a named person approves, then a green run whose artifact contains the commit SHA, the run URL, <code>"environment": "production-demo"</code>, and <code>"result": "Rehearsal completed; no application was deployed."</code></div>
-    <p><strong>Note:</strong> the rehearsal runs from <code>main</code>. If your demo PR is not merged, say plainly that this run does not include the rollback-plan feature. It demonstrates the gate, not the feature.</p>
+    <p><strong>Note:</strong> the rehearsal runs from <code>main</code>. If your demo PR is not merged, say plainly that this run does not include the change-freeze feature. It demonstrates the gate, not the feature.</p>
     <p><strong>Important:</strong> self-review allowed in a solo demonstration illustrates an interaction, not separation of duties. For separation of duties, use a second reviewer and prevent self-review. An unprotected environment does not count as an approval gate.</p>
     <p><strong>Why it matters:</strong> many teams protect merges carefully and leave deployment to whoever can run a workflow. Environment protection puts a named human decision, with a record, between "the code is ready" and "the code is running." This is also exactly the confusion the next stage's incident is about.</p>
     <p class="transition"><strong>Transition:</strong> "Even with all of this, people will occasionally misread a signal. Let's look at what happens when they do."</p>
@@ -410,26 +411,26 @@ Do not approve or merge.</code></pre>
     <p class="screen"><strong>Screen setup:</strong> <code>docs/incident.md</code>, <code>docs/control-map.md</code>, <code>docs/evidence-template.md</code>, and <code>docs/exception-template.md</code> open in the editor; the Copilot chat panel with a fresh conversation; a whiteboard or shared doc to capture the room's answers.</p>
     <h3>Show / do</h3>
     <ol class="steps">
-      <li><strong>Set the scene.</strong> Open <code>docs/incident.md</code> and read its timeline aloud: at 10:05 a teammate treats <code>readyForRelease: true</code> as approval to deploy; at 10:07 a maintainer notices no environment approval was recorded; at 10:10 the incident commander pauses changes. Say clearly that it is a synthetic exercise.</li>
+      <li><strong>Set the scene.</strong> Open <code>docs/incident.md</code> and read its timeline aloud: on December 17 the dashboard shows Checkout API as <code>ready</code>; at 10:05 a teammate treats that badge as approval to deploy; at 10:07 a maintainer notices no environment approval was recorded; at 10:10 the incident commander pauses changes. Say clearly that it is a synthetic exercise.</li>
       <li><strong>Ask the room first.</strong> Before using Copilot, ask learners for four things: how to contain it, what evidence to preserve, who owns the decision, and one prevention. Take two or three answers.</li>
       <li><strong>Then ask the agent.</strong> Select <strong>Evidence reviewer</strong> and paste the prompt below. Compare its answer with the room's. Call out anything it claims to have checked that it could not have checked.</li>
       <li><strong>Show the templates.</strong> Open <code>docs/evidence-template.md</code> and <code>docs/exception-template.md</code>. Point at the exception template's scope, compensating controls, approver, and expiry.</li>
       <li><strong>Deliver the close</strong> (below) and stop. Leave the final question with the audience.</li>
     </ol>
     <pre><code>Review docs/incident.md against docs/control-map.md.
-Distinguish application readiness, merge authority, and deployment authority.
+Distinguish dashboard release status, merge authority, and deployment authority.
 List evidence to preserve, immediate containment, an accountable owner,
 and one preventive improvement. Do not execute a rollback or change settings.</code></pre>
     <h3>Say</h3>
     <blockquote>"An incident response is not 'tell the agent to be more careful.' We need a named decision owner, preserved revisions and runs, and a verified control improvement. An exception needs scope, compensating controls, an approver, and expiry."</blockquote>
     <p><strong>Expected evidence:</strong> issue/PR and SHA, local versus hosted test provenance, deployment review, actual ruleset settings, and explicit unknowns. A reviewed revert PR is a possible human decision, not an automatic agent action.</p>
-    <div class="see"><strong>Audience should see:</strong> the room's answers captured first, then an agent response that separates application readiness, merge authority, and deployment authority, names evidence to preserve, and marks unavailable records as unknown rather than inventing them. Point at the row "Production readiness" in <code>docs/control-map.md</code>: synthetic policy only, not release authority.</div>
+    <div class="see"><strong>Audience should see:</strong> the room's answers captured first, then an agent response that separates dashboard release status, merge authority, and deployment authority, names evidence to preserve, and marks unavailable records as unknown rather than inventing them. Point at the row "Release status shown on a dashboard" in <code>docs/control-map.md</code>: informational only, not release authority.</div>
     <p><strong>Why it matters:</strong> the timeline does not establish whether an environment was unprotected, an approval bypassed, or the event was only an interpretation error. Preserve the evidence and investigate before deciding on an improvement; add a regression test only if application behavior was actually defective.</p>
     <p><strong>Close:</strong> "Pick one real repository. Name one guidance artifact, one enforced gate, and one evidence source. If you cannot show who owns each, that is the next governance task."</p>
     <details><summary>Fallback</summary><p>If you are out of time or the agent is slow, skip the agent prompt. Walk through the five "expected discussion" points at the bottom of <code>docs/incident.md</code>, then deliver the close.</p></details>
     <details><summary>Likely questions</summary>
       <dl class="qa">
-        <dt>"Shouldn't we just rename <code>readyForRelease</code>?"</dt><dd>Clearer labels can be a reasonable prevention, but decide after the investigation. If the environment gate worked, the problem may be understanding, not code.</dd>
+        <dt>"Shouldn't we just rename the <code>ready</code> badge?"</dt><dd>Clearer labels, such as "no dashboard objection", can be a reasonable prevention, but decide after the investigation. If the environment gate worked, the problem may be understanding, not code.</dd>
         <dt>"Can the agent run the rollback for us?"</dt><dd>Not in this exercise. A revert is a human decision made through a new reviewed PR, which then passes the same gates as any other change.</dd>
         <dt>"Does the audit log show everything the agent did?"</dt><dd>Do not assume so. Inventory each evidence source and its retention; <code>docs/control-map.md</code> notes that local tool calls, prompts, and connector events may not all be captured.</dd>
       </dl>

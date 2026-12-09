@@ -5,7 +5,7 @@ Start with the [rendered presenter runbook](https://beardofedu.github.io/copilot
 for the live talk. Use [administrator preflight](docs/admin-setup.md) for detailed
 GitHub UI steps, plan/visibility requirements, and approval pitfalls.
 
-**No real production system is connected.** All input and policy output are synthetic.
+**No real production system is connected.** All dashboard data is synthetic.
 The application, GitHub repository controls, and Copilot runtime are separate layers.
 
 ## 1. Local application
@@ -28,16 +28,17 @@ Only loopback is bound, so do not treat this as a publicly deployable service.
 | File | How it is configured / what it does |
 |---|---|
 | `package.json`, `package-lock.json` | ES modules; Node 24+; deterministic empty dependency tree. `verify` runs syntax/JSON checks and the test runner. |
-| `src/server.js` | Built-in Node HTTP server; serves `/`, `GET /health`, and `POST /api/assessments`. JSON input is limited to 8192 bytes. Returns explicit 400/404/405/413/415 errors. |
-| `src/policy.js` | Validates title, environment, and boolean risk inputs. Production, migration, or customer-data paths recommend high risk and two approvals; standard staging recommends one. |
-| `public/index.html` | Accessible local form; sends JSON to the service; renders response text without HTML interpolation. No remote scripts or telemetry. |
-| `test/policy.test.js` | Policy and invalid-input regression cases. |
+| `src/server.js` | Built-in Node HTTP server; serves `/`, `GET /health`, and `GET /api/dashboard`. Accepts only known query parameters, each once. Returns explicit 400/404/405 errors. |
+| `src/dashboard.js` | Builds summary cards, daily chart series, services, and recent deploys from the data file. Validates the optional `team` filter with `ValidationError`. |
+| `src/delivery-data.json` | Synthetic, deterministic data: 3 teams, 6 services, 50 deploys (Nov 28 to Dec 11, 2026), a holiday freeze window, and per-service rollback-plan flags. The last two are unused until the live feature. One deploy note contains markup to demonstrate safe rendering. |
+| `public/index.html` | Accessible dashboard: team filter, stat cards, hand-built SVG chart, services table, recent-deploys feed. Renders only with DOM APIs and `textContent`. No remote scripts or telemetry. |
+| `test/dashboard.test.js` | Dashboard summary, filter, and invalid-option regression cases. |
 | `test/server.test.js` | Real localhost HTTP tests on an ephemeral port. |
 | `test/integrations.test.js` | MCP protocol/tool behavior and metadata-only hook logging. |
 | `scripts/check.js` | Checks JavaScript syntax and parses JSON. Skips git data, dependencies, and generated evidence. |
 
 The service is stateless: there is no database to seed/reset and no credential.
-`docs/demo-change.md` defines the intentionally unimplemented rollback-plan feature.
+`docs/demo-change.md` defines the intentionally unimplemented change-freeze and release-status feature.
 Implement it only on a fresh demo branch, leaving main as a repeatable baseline.
 
 ## 2. Copilot customizations

@@ -1,6 +1,6 @@
 # Copilot governance: one change across the SDLC
 
-A runnable, synthetic release-readiness service and instructor demonstration kit.
+A runnable delivery dashboard with synthetic data, plus an instructor demonstration kit.
 Follow one requirement from issue to plan, code, tests, review, release rehearsal,
 and incident learning. No real data, cloud account, API credential, or npm dependency is required.
 
@@ -25,15 +25,14 @@ npm run verify
 npm start
 ```
 
-Requires Node.js 24+ and npm. Open http://127.0.0.1:3000 and compare a staging change
-with a simulated production change. Stop with Ctrl+C. `PORT=3001 npm start` chooses another port.
+Requires Node.js 24+ and npm. Open http://127.0.0.1:3000 to see the **Delivery dashboard**:
+six fake services, 50 fake deploys over 14 days, a deploys-per-day chart, a services table,
+and a recent-deploys feed, filterable by team. Stop with Ctrl+C. `PORT=3001 npm start` chooses another port.
 The app binds only to loopback, stores nothing, and makes no outbound calls.
-The API is `POST /api/assessments`; health is `GET /health`.
+The API is `GET /api/dashboard` (optional `team` query parameter); health is `GET /health`.
 
 ```bash
-curl -sS http://127.0.0.1:3000/api/assessments \
-  -H 'Content-Type: application/json' \
-  -d '{"title":"Release report","environment":"production","databaseMigration":false,"customerData":false}'
+curl -sS 'http://127.0.0.1:3000/api/dashboard?team=payments'
 ```
 
 ## What you can show
@@ -63,8 +62,9 @@ curl -sS http://127.0.0.1:3000/api/assessments \
 - Check feature availability in the actual account: Copilot entitlement/policies,
   supported client, Actions, code scanning, rulesets, and environments.
 - Read the [control map](docs/control-map.md) and [dated source review](docs/source-review.md).
-- Keep a clean demo branch and a passing baseline ready. The rollback-plan feature
-  is intentionally **not implemented** on main; that is the audience's feature request.
+- Keep a clean demo branch and a passing baseline ready. The change-freeze and
+  release-status feature in [docs/demo-change.md](docs/demo-change.md) is intentionally
+  **not implemented** on main; that is the audience's feature request.
 - Use the rendered runbook offline by opening `docs/index.html` if Pages is unavailable.
   Its relative source links are designed for Pages; use the repository links when viewing it as a file.
 
@@ -85,9 +85,9 @@ so cloning the repository never silently starts a tool server.
 
 ## Safety and scope
 
-This is teaching code, not a production policy engine. It has no authentication or
-persistence and should not be exposed publicly. Its policy response is illustrative:
-two suggested application approvals do not automatically configure two GitHub reviews.
+This is teaching code, not a production dashboard. It has no authentication or
+persistence and should not be exposed publicly. All services, people, and deploys are fake,
+and nothing the dashboard shows approves, blocks, or performs a deployment.
 The static site and metadata hook use no telemetry service.
 
 The [source review](docs/source-review.md) records official references checked
