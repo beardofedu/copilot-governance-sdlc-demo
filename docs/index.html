@@ -84,7 +84,7 @@ npm start
       <ol class="steps">
         <li><strong>Run the whole route once, end to end,</strong> in the client you will present from. Note the exact names of the agent picker, the tool list, and the code review request in that client; they vary by surface and version.</li>
         <li><strong>Confirm the live controls, not the files.</strong> In the repository, open Settings &gt; Rules and confirm the <code>main</code> ruleset is <em>Active</em> and requires a pull request, an approving review, and the <code>verify</code> and CodeQL checks. Open Settings &gt; Environments &gt; <code>production-demo</code> and confirm a required reviewer is set. If either is missing, use <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/admin-setup.md">administrator setup</a> or plan to present that stage as a configuration walkthrough.</li>
-        <li><strong>Line up your second human.</strong> The approver for the PR and the release rehearsal must be someone other than you, and they must know roughly when you will ask. If no one is available, rehearse the solo fallbacks in Review and Release.</li>
+        <li><strong>Confirm the author and reviewer pairing.</strong> Check the base branch's CODEOWNERS and live ruleset for the demo paths: when code-owner approval is required, the PR needs an eligible code owner other than its author, not just any second person. If the author is the sole eligible code owner, plan the blocked-PR fallback rather than bypassing the gate. Separately check that the release approver is a configured <code>production-demo</code> reviewer, has the required access, and is eligible under the environment's self-review setting for the person starting the run. Use a different person to demonstrate separation of duties. Rehearse the fallbacks if eligible reviewers are unavailable.</li>
         <li><strong>Check old demo branches you own.</strong> The Build stage creates <code>demo/rollback-readiness</code>; <code>git switch -c</code> fails if that branch already exists. Retain any branch holding unfinished work and plan a dated name such as <code>demo/rollback-readiness-dec09</code>. Delete an old branch only when its work is no longer needed.</li>
         <li><strong>Confirm the baseline is green.</strong> Actions should show a recent passing <em>Verify</em> run and a CodeQL run on <code>main</code>. You will point at these later.</li>
       </ol>
@@ -264,7 +264,7 @@ git diff -- src/ public/ test/</code></pre>
       <li><strong>Show who is responsible.</strong> Open <code>.github/CODEOWNERS</code>. Explain that it names who must review each path, including <code>.github/</code>, <code>scripts/</code>, and <code>tools/</code>.</li>
       <li><strong>Show what enforces it.</strong> Open Settings &gt; Rules and the active <code>main</code> ruleset. Point at the required pull request review, the required checks, and the enforcement status.</li>
       <li><strong>Show the merge box.</strong> Return to the PR and scroll to the bottom. It should say a review is required, even if every check is green. As the author, you cannot satisfy it.</li>
-      <li><strong>Ask your second human to approve</strong> (or use the solo fallback), then show the merge box change.</li>
+      <li><strong>Use the eligible reviewer identified in preflight</strong> (or the blocked-PR fallback). If code-owner approval is required, the reviewer must be an eligible owner other than the author. Show the merge box change only after a real approval.</li>
     </ol>
     <pre><code>Review the supplied diff against docs/demo-change.md.
 Identify concrete correctness or missing-evidence concerns.
@@ -276,7 +276,7 @@ Do not approve or merge.</code></pre>
     <p><strong>Audience question:</strong> "What should happen if the agent changes its own instruction or workflow file?" Answer: valid code ownership, protected review/check requirements, and a human scope decision; not blind trust in the new text.</p>
     <p><strong>Why it matters:</strong> the question to ask about any AI review feature is "what happens if I ignore it?" If the answer is "nothing," it is advice. Ownership becomes accountability only when an active rule requires that owner's review.</p>
     <p class="transition"><strong>Transition:</strong> "Suppose this is approved and merged. Does merged mean deployed? Let's look at a separate boundary."</p>
-    <details><summary>Solo presenter fallback</summary><p>Show the actual blocked/pending approval state and leave the PR open. Do not bypass main protections. Continue with the release rehearsal of main, clearly stating it does not include the unmerged feature.</p></details>
+    <details><summary>Blocked-PR fallback</summary><p>If no eligible reviewer is available, including when the author is the sole eligible code owner, show the actual blocked/pending approval state and leave the PR open. Do not bypass main protections. Continue with the release rehearsal of main, clearly stating it does not include the unmerged feature.</p></details>
   </section>
 
   <section id="release">
@@ -289,7 +289,7 @@ Do not approve or merge.</code></pre>
       <li><strong>Show the workflow briefly.</strong> Open <code>.github/workflows/release-rehearsal.yml</code>. Point at the <code>Recheck main</code> job (it runs only on <code>main</code>) and the <code>Protected release rehearsal</code> job with <code>environment: production-demo</code>. Its only real step writes an evidence file.</li>
       <li><strong>Trigger it.</strong> Go to Actions &gt; Release rehearsal &gt; Run workflow, choose <code>main</code>, and run it (or use the <code>gh</code> command below).</li>
       <li><strong>Narrate the two jobs.</strong> <em>Recheck main</em> runs verification first. When it passes, <em>Protected release rehearsal</em> pauses with a <strong>Waiting</strong> status and a "Review deployments" prompt. Pause here; this is the moment to make.</li>
-      <li><strong>Have the named reviewer approve.</strong> Your second human clicks Review deployments, selects <code>production-demo</code>, and approves. Show that the approval is recorded on the run with their name.</li>
+      <li><strong>Have the eligible environment reviewer approve.</strong> The configured reviewer identified in preflight clicks Review deployments, selects <code>production-demo</code>, and approves. Show that the approval is recorded on the run with their name. If none is eligible or available, use the fallback.</li>
       <li><strong>Open the evidence.</strong> When the job succeeds, download the <code>release-evidence-&lt;sha&gt;</code> artifact from the run summary and open <code>release.json</code>.</li>
     </ol>
     <pre><code>gh workflow run release-rehearsal.yml \
