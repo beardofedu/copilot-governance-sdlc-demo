@@ -8,7 +8,7 @@ const pages = {
   "/": new URL("../public/index.html", import.meta.url),
   "/governance": new URL("../public/governance.html", import.meta.url)
 };
-const DASHBOARD_PARAMETERS = new Set(["team"]);
+const DASHBOARD_PARAMETERS = new Set(["team", "releaseDate"]);
 
 function json(response, status, value) {
   response.writeHead(status, {
