@@ -13,7 +13,7 @@ and incident learning. No real data, cloud account, API credential, or npm depen
 ![One change across the SDLC. Plan: planner agent (Copilot guidance), issue form (evidence). Code: Copilot instructions, implementer agent, skills (guidance). Integrate: read-only MCP (guidance), tool hook log (evidence). Verify: required CI checks and CodeQL (GitHub enforcement), reviewer agent (guidance). Merge: ruleset, CODEOWNERS, human approval (enforcement). Release: protected environment, required reviewer (enforcement). Operate: incident review, evidence and expiry (evidence).](docs/images/sdlc-controls.png)
 
 Purple items guide Copilot's behavior, green items are GitHub settings that block an action
-until satisfied, and blue items produce evidence. The table below maps each stage to the files to open.
+until satisfied, and blue items produce evidence. The table below uses the same stages and labels and links to the files to open.
 
 ## Five-minute start
 
@@ -38,17 +38,17 @@ curl -sS http://127.0.0.1:3000/api/assessments \
 
 ## What you can show
 
-| SDLC stage | Working artifact | What to explain |
-|---|---|---|
-| Discover / plan | Issue form, [demo requirement](docs/demo-change.md), planner agent | Clear acceptance criteria precede autonomous execution. |
-| Implement | Service, UI, repository and path instructions, implementer agent | Instructions shape behavior; permissions and platform gates enforce boundaries. |
-| Reuse context | Release-evidence skill | Skills are reusable procedures, not new authorization. |
-| Integrate | Optional local MCP catalog | One read-only tool, static data, no credentials; server output is untrusted. |
-| Observe agent work | Metadata-only post-tool hook | Records tool names locally, not a complete or tamper-resistant audit trail. |
-| Verify / review | Built-in tests, CI, CodeQL, reviewer agent, PR template | AI review is advisory; tests prove only the cases exercised. |
-| Protect merge | CODEOWNERS and live ruleset setup | A file does not enforce approval until the setting is active. |
-| Rehearse release | Manual environment-gated workflow and evidence artifact | Human approval gates a job; the job deploys nothing. |
-| Operate / improve | Synthetic incident, exception and evidence templates | Keep ownership, rollback, evidence, and expiry visible. |
+🟣 Copilot guidance (shapes behavior) · 🟢 GitHub enforcement (blocks actions) · 🔵 Evidence (proves what happened)
+
+| # | Stage | Controls (as in the image) | Where to find them | What to explain |
+|---|---|---|---|---|
+| 1 | **Plan** | 🟣 Planner agent<br>🔵 Issue form | [`planner.agent.md`](.github/agents/planner.agent.md), [`change.yml`](.github/ISSUE_TEMPLATE/change.yml), [demo requirement](docs/demo-change.md) | Clear acceptance criteria precede autonomous execution. |
+| 2 | **Code** | 🟣 Copilot instructions<br>🟣 Implementer agent<br>🟣 Skills | [`copilot-instructions.md`](.github/copilot-instructions.md), [path instructions](.github/instructions/), [`implementer.agent.md`](.github/agents/implementer.agent.md), [release-evidence skill](.github/skills/release-evidence/SKILL.md), [service](src/) and [UI](public/index.html) | Instructions and skills shape behavior and reuse procedures; they grant no new authorization. Permissions and platform gates enforce boundaries. |
+| 3 | **Integrate** | 🟣 Read-only MCP<br>🔵 Tool hook log | [Optional MCP catalog](docs/mcp.md) ([`control-catalog.mjs`](tools/control-catalog.mjs)), [post-tool hook](.github/hooks/evidence.json) | One read-only tool, static data, no credentials; server output is untrusted. The hook records tool names locally, not a complete or tamper-resistant audit trail. |
+| 4 | **Verify** | 🟢 Required CI checks<br>🟢 CodeQL<br>🟣 Reviewer agent | [Tests](test/), [`ci.yml`](.github/workflows/ci.yml) (`verify`), [`codeql.yml`](.github/workflows/codeql.yml), [`reviewer.agent.md`](.github/agents/reviewer.agent.md), [PR template](.github/pull_request_template.md) | `verify` and `CodeQL` block merge because the ruleset requires them. AI review is advisory; tests prove only the cases exercised. |
+| 5 | **Merge** | 🟢 Ruleset<br>🟢 CODEOWNERS<br>🟢 Human approval | `Governed main` ruleset (live setting, see [SETUP.md](SETUP.md)), [`CODEOWNERS`](.github/CODEOWNERS) | A file does not enforce approval until the ruleset setting is active. |
+| 6 | **Release** | 🟢 Protected environment<br>🟢 Required reviewer | [`release-rehearsal.yml`](.github/workflows/release-rehearsal.yml), `production-demo` environment (live setting), [evidence template](docs/evidence-template.md) | Human approval gates a job; the job deploys nothing. |
+| 7 | **Operate** | 🔵 Incident review<br>🔵 Evidence + expiry | [Synthetic incident](docs/incident.md), [exception template](docs/exception-template.md), [evidence template](docs/evidence-template.md) | Keep ownership, rollback, evidence, and expiry visible. |
 
 ## Before presenting
 
