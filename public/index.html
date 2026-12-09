@@ -27,13 +27,14 @@
       <label>Target environment <select name="environment"><option value="staging">Staging</option><option value="production">Production (simulated)</option></select></label>
       <label><input name="databaseMigration" type="checkbox"> Changes the database</label>
       <label><input name="customerData" type="checkbox"> Touches a customer-data path (synthetic)</label>
+      <label><input name="rollbackPlanProvided" type="checkbox"> Rollback plan is in place (required for production readiness)</label>
       <button>Evaluate policy</button>
       <p id="error" role="alert"></p>
     </form>
     <section aria-labelledby="result-heading">
       <h2 id="result-heading">Evidence to discuss</h2>
       <pre id="result" aria-live="polite">Submit a change to compare standard and high-risk requirements.</pre>
-      <small>Application policy output is not proof of an active ruleset or environment gate.</small>
+      <small>Release readiness is not approval. Application policy output is not proof of an active ruleset or environment gate.</small>
     </section>
   </div>
   <p><a href="https://beardofedu.github.io/copilot-governance-sdlc-demo/">Presenter runbook</a> / <a href="https://github.com/beardofedu/awesome-copilot-governance">Administrator reference</a></p>
@@ -53,7 +54,8 @@
             title: form.elements.title.value,
             environment: form.elements.environment.value,
             databaseMigration: form.elements.databaseMigration.checked,
-            customerData: form.elements.customerData.checked
+            customerData: form.elements.customerData.checked,
+            rollbackPlanProvided: form.elements.rollbackPlanProvided.checked
           })
         });
         const value = await response.json();

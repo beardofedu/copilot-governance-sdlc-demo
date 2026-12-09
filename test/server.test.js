@@ -21,7 +21,44 @@ test("HTTP service exposes the UI, validates requests, and evaluates policy", as
   assert.equal((await post("{broken")).status, 400);
   assert.equal((await post("{}")).status, 400);
   assert.equal((await post(JSON.stringify({ title: "x".repeat(9000) }))).status, 413);
-  const result = await post(JSON.stringify({ title: "Release", environment: "production", databaseMigration: false, customerData: false }));
-  assert.equal(result.status, 200);
-  assert.equal((await result.json()).requiredApprovals, 2);
+
+  const baseline = { title: "Release", environment: "staging", databaseMigration: false, customerData: false };
+  const production = { ...baseline, environment: "production" };
+  // An explicit boolean keeps the production approval fixture valid under the new contract.
+  for (const rollbackPlanProvided of [true, false]) {
+    await t.test(`production readiness with rollbackPlanProvided: ${rollbackPlanProvided}`, async () => {
+      const result = await post(JSON.stringify({ ...production, rollbackPlanProvided }));
+      assert.equal(result.status, 200);
+      assert.deepEqual(await result.json(), {
+        title: "Release",
+        environment: "production",
+        risk: "high",
+        requiredApprovals: 2,
+        requiredChecks: ["verify", "CodeQL"],
+        deploymentGate: "Human environment approval",
+        reasons: ["Production target"],
+        notice: "Illustrative policy only. This response does not configure or enforce GitHub controls.",
+        readyForRelease: rollbackPlanProvided
+      });
+    });
+  }
+
+  for (const rollback of [{}, { rollbackPlanProvided: true }, { rollbackPlanProvided: false }]) {
+    await t.test(`staging readiness with rollbackPlanProvided: ${rollback.rollbackPlanProvided ?? "missing"}`, async () => {
+      const result = await post(JSON.stringify({ ...baseline, ...rollback }));
+      assert.equal(result.status, 200);
+      assert.equal((await result.json()).readyForRelease, true);
+    });
+  }
+
+  for (const [input, invalidValues] of [[production, [undefined, "false", null]], [baseline, ["false", null]]]) {
+    for (const rollbackPlanProvided of invalidValues) {
+      const value = rollbackPlanProvided === undefined ? "missing" : JSON.stringify(rollbackPlanProvided);
+      await t.test(`${input.environment} rejects rollbackPlanProvided: ${value}`, async () => {
+        const result = await post(JSON.stringify({ ...input, rollbackPlanProvided }));
+        assert.equal(result.status, 400);
+        assert.match((await result.json()).error, /rollbackPlanProvided/);
+      });
+    }
+  }
 });
