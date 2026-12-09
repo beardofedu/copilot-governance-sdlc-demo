@@ -134,7 +134,7 @@
       }
     });
     const total = daily.reduce((sum, day) => sum + day.success + day.unsuccessful, 0);
-    desc.textContent = `${total} deploys over ${daily.length} days, from ${formatDate(daily[0].date)} to ${formatDate(daily.at(-1).date)}.`;
+    desc.textContent = `${total} deploys over ${daily.length} days, from ${formatDate(daily[0].date)} to ${formatDate(daily.at(-1).date)}. ${daily.map((day) => `${formatDate(day.date)}: ${day.success} successful, ${day.unsuccessful} failed or rolled back.`).join(" ")}`;
   }
 
   function render(data) {
