@@ -91,7 +91,7 @@ test("governance summary separates synthetic org data from repository files", ()
 test("live report flags bypass actors, self-review, and unreadable settings without guessing", () => {
   const ok = (value) => ({ ok: true, value });
   const findings = evaluateLive({
-    repository: ok({ owner: { type: "User" } }),
+    repository: ok({ owner: { type: "User" }, default_branch: "main" }),
     rulesets: ok([{
       name: "Governed main", target: "branch", enforcement: "active",
       conditions: { ref_name: { include: ["~DEFAULT_BRANCH"] } },

@@ -4,6 +4,11 @@ import { join } from "node:path";
 const SHA = /^[0-9a-f]{40}$/;
 export const SENSITIVE_PATHS = ["/.github/", "/governance/", "/scripts/", "/tools/", "/test/governance.test.js"];
 const read = (root, path) => readFileSync(join(root, path), "utf8");
+const validISODate = (value) => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const timestamp = Date.parse(`${value}T00:00:00Z`);
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value;
+};
 
 function list(root, directory, test) {
   const absolute = join(root, directory);
@@ -71,14 +76,15 @@ export function inventoryProblems({ inventory, files, codeowners, exists }) {
     else if (!(Number.isInteger(item.reviewIntervalDays) && item.reviewIntervalDays > 0 && item.reviewIntervalDays <= limits[item.risk])) {
       problems.push(`${label}: reviewIntervalDays must be 1-${limits[item.risk]} for ${item.risk} risk`);
     }
-    if (Number.isNaN(Date.parse(`${item.lastReviewed}T00:00:00Z`))) problems.push(`${label}: lastReviewed must be YYYY-MM-DD`);
+    if (!validISODate(item.lastReviewed)) problems.push(`${label}: lastReviewed must be YYYY-MM-DD`);
     if (item.path && !ownersFor(codeowners, item.path).includes(item.owner)) {
       problems.push(`${label}: owner ${item.owner} is not a CODEOWNER of ${item.path}`);
     }
   }
   const exempt = inventory.nonAgentTools ?? {};
   for (const path of files) {
-    if (!listed.has(path) && !(path in exempt)) problems.push(`${path}: customization or tool is not in governance/agent-inventory.json`);
+    const nonAgentTool = path.startsWith("tools/") && /\.(m?js)$/.test(path) && Object.hasOwn(exempt, path);
+    if (!listed.has(path) && !nonAgentTool) problems.push(`${path}: customization or tool is not in governance/agent-inventory.json`);
   }
   return problems;
 }

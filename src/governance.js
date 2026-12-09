@@ -8,6 +8,15 @@ const EXPIRING_SOON_DAYS = 14;
 
 const toDay = (value) => Date.parse(`${value}T00:00:00Z`);
 const isoDay = (date) => date.toISOString().slice(0, 10);
+const validDay = (value) => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = toDay(value);
+  return Number.isFinite(day) && isoDay(new Date(day)) === value;
+};
+const identity = (value) => {
+  if (typeof value !== "string" || !value.trim()) return null;
+  return value.trim().replace(/^@/, "").toLowerCase();
+};
 const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 
 function requireDate(now) {
@@ -62,15 +71,18 @@ export function exceptionFindings(register, now = new Date()) {
     if (!statuses.includes(entry.status)) fail(`unknown status "${entry.status}"`);
     if (entry.status !== "active") continue;
     active.push(entry.id);
-    if (!entry.owner) fail("no owner");
-    if (!entry.approver) fail("no approver");
-    else if (entry.approver === entry.requester) fail("requester approved their own exception");
+    if (!identity(entry.owner)) fail("no owner");
+    const requester = identity(entry.requester);
+    const approver = identity(entry.approver);
+    if (!requester) fail("no requester");
+    if (!approver) fail("no approver");
+    else if (requester && approver === requester) fail("requester approved their own exception");
     if (!Array.isArray(entry.compensatingControls) || entry.compensatingControls.length === 0) {
       fail("no compensating controls");
     }
-    const approved = toDay(entry.approved);
-    const expires = toDay(entry.expires);
-    if (Number.isNaN(approved) || Number.isNaN(expires)) {
+    const approved = validDay(entry.approved) ? toDay(entry.approved) : Number.NaN;
+    const expires = validDay(entry.expires) ? toDay(entry.expires) : Number.NaN;
+    if (!Number.isFinite(approved) || !Number.isFinite(expires)) {
       fail("approved and expires must be YYYY-MM-DD dates");
       continue;
     }

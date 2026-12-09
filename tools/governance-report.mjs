@@ -20,24 +20,33 @@ async function gh(path) {
   }
 }
 
-export async function collectSnapshot(repo) {
+export async function collectSnapshot(repo, get = gh) {
   const base = `repos/${repo}`;
   const [repository, rulesetList, environment, branchPolicies, actions, workflowPermissions, repoSecrets, envSecrets, runs] = await Promise.all([
-    gh(base),
-    gh(`${base}/rulesets?includes_parents=true`),
-    gh(`${base}/environments/${ENVIRONMENT}`),
-    gh(`${base}/environments/${ENVIRONMENT}/deployment-branch-policies`),
-    gh(`${base}/actions/permissions`),
-    gh(`${base}/actions/permissions/workflow`),
-    gh(`${base}/actions/secrets?per_page=1`),
-    gh(`${base}/environments/${ENVIRONMENT}/secrets?per_page=1`),
-    gh(`${base}/actions/workflows/release-rehearsal.yml/runs?per_page=1`)
+    get(base),
+    get(`${base}/rulesets?includes_parents=true`),
+    get(`${base}/environments/${ENVIRONMENT}`),
+    get(`${base}/environments/${ENVIRONMENT}/deployment-branch-policies`),
+    get(`${base}/actions/permissions`),
+    get(`${base}/actions/permissions/workflow`),
+    get(`${base}/actions/secrets?per_page=1`),
+    get(`${base}/environments/${ENVIRONMENT}/secrets?per_page=1`),
+    get(`${base}/actions/workflows/release-rehearsal.yml/runs?per_page=1`)
   ]);
   const rulesets = rulesetList.ok
-    ? { ok: true, value: (await Promise.all(rulesetList.value.map((item) => gh(`${base}/rulesets/${item.id}`)))).filter((item) => item.ok).map((item) => item.value) }
+    ? await (async () => {
+        const details = await Promise.all(rulesetList.value.map(async (item) => ({
+          id: item.id,
+          result: await get(`${base}/rulesets/${item.id}`)
+        })));
+        const failures = details.filter((item) => !item.result.ok);
+        return failures.length
+          ? { ok: false, error: `Ruleset detail fetch failed: ${failures.map((item) => `${item.id} (${item.result.error})`).join("; ")}` }
+          : { ok: true, value: details.map((item) => item.result.value) };
+      })()
     : rulesetList;
   const latestRun = runs.ok ? runs.value.workflow_runs?.[0] : undefined;
-  const approvals = latestRun ? await gh(`${base}/actions/runs/${latestRun.id}/approvals`) : { ok: false, error: "no release rehearsal run found" };
+  const approvals = latestRun ? await get(`${base}/actions/runs/${latestRun.id}/approvals`) : { ok: false, error: "no release rehearsal run found" };
   return { repo, repository, rulesets, environment, branchPolicies, actions, workflowPermissions, repoSecrets, envSecrets, latestRun: latestRun ?? null, approvals };
 }
 
@@ -48,43 +57,130 @@ export function evaluateLive(snapshot) {
   const unknown = (goal, control, result) => out.push(finding(goal, control, "unknown", `Not readable: ${result.error}`));
   const repository = snapshot.repository.ok ? snapshot.repository.value : null;
   const ownerType = repository?.owner?.type;
+  const unknownRulesets = (result) => {
+    for (const [goal, control] of [
+      [6, "Active default-branch ruleset"],
+      [6, "Pull request required"],
+      [6, "Required status checks"],
+      [6, "Force-push and deletion blocked"],
+      [7, "CODEOWNERS approval required"],
+      [7, "Stale approvals dismissed on push"],
+      [7, "No standing ruleset bypass"],
+      [8, "Merge queue required"]
+    ]) unknown(goal, control, result);
+  };
 
   if (!snapshot.rulesets.ok) {
-    unknown(6, "Active default-branch ruleset", snapshot.rulesets);
+    unknownRulesets(snapshot.rulesets);
   } else {
-    const active = snapshot.rulesets.value.filter((ruleset) => ruleset.target === "branch" && ruleset.enforcement === "active"
-      && ruleset.conditions?.ref_name?.include?.some((ref) => ref === "~DEFAULT_BRANCH" || ref === "refs/heads/main"));
-    const rules = active.flatMap((ruleset) => ruleset.rules.map((rule) => ({ ...rule, ruleset: ruleset.name })));
-    const rule = (type) => rules.find((entry) => entry.type === type);
-    out.push(finding(6, "Active default-branch ruleset", active.length ? "pass" : "gap",
-      active.length ? active.map((ruleset) => ruleset.name).join(", ") : "No active ruleset targets the default branch."));
-    const pr = rule("pull_request")?.parameters;
-    out.push(finding(6, "Pull request required", pr ? "pass" : "gap", pr ? "Direct pushes to the default branch are blocked." : "No pull_request rule."));
-    const checks = rule("required_status_checks")?.parameters;
-    const contexts = checks?.required_status_checks.map((check) => check.context) ?? [];
-    out.push(finding(6, "Required status checks", contexts.length ? "pass" : "gap",
-      contexts.length ? `${contexts.join(", ")}${checks.strict_required_status_checks_policy ? " (branch must be up to date)" : ""}` : "No required checks."));
-    out.push(finding(6, "Force-push and deletion blocked", rule("non_fast_forward") && rule("deletion") ? "pass" : "gap",
-      `non_fast_forward: ${Boolean(rule("non_fast_forward"))}, deletion: ${Boolean(rule("deletion"))}`));
-    out.push(finding(7, "CODEOWNERS approval required", pr?.require_code_owner_review ? "pass" : "gap",
-      `require_code_owner_review: ${Boolean(pr?.require_code_owner_review)}; approvals required: ${pr?.required_approving_review_count ?? 0}`));
-    out.push(finding(7, "Stale approvals dismissed on push", pr?.dismiss_stale_reviews_on_push ? "pass" : "gap",
-      `dismiss_stale_reviews_on_push: ${Boolean(pr?.dismiss_stale_reviews_on_push)}`));
-    const bypass = active.flatMap((ruleset) => (ruleset.bypass_actors ?? []).map((actor) => `${ruleset.name}: ${actor.actor_type} ${actor.actor_id ?? ""} (${actor.bypass_mode})`.replace(" ()", "")));
-    out.push(finding(7, "No standing ruleset bypass", bypass.length ? "gap" : "pass",
-      bypass.length ? `Bypass actors: ${bypass.join("; ")}. Anyone listed can merge without the review gate.` : "No bypass actors."));
-    if (rule("copilot_code_review")) {
-      out.push(finding(7, "Copilot code review rule", "info", "Requests AI review automatically. It comments; it does not count as the required human approval."));
+    const defaultBranch = repository?.default_branch;
+    const glob = (pattern) => {
+      if (typeof pattern !== "string" || /[\[\]{}\\]/.test(pattern) || pattern.includes("**") || pattern.startsWith("~")) {
+        return null;
+      }
+      let regex = "^";
+      for (const char of pattern) {
+        regex += char === "*" ? "[^/]*" : char === "?" ? "[^/]" : /[\\^$+.()|]/.test(char) ? `\\${char}` : char;
+      }
+      return new RegExp(`${regex}$`);
+    };
+    const matchesRef = (pattern) => {
+      if (pattern === "~ALL") return { matched: true };
+      if (pattern === "~DEFAULT_BRANCH") return { matched: defaultBranch ? true : undefined, unsupported: !defaultBranch };
+      if (!defaultBranch) return { matched: false };
+      if (pattern === `refs/heads/${defaultBranch}`) return { matched: true };
+      const matcher = glob(pattern);
+      return matcher ? { matched: matcher.test(`refs/heads/${defaultBranch}`) } : { unsupported: true };
+    };
+
+    let matchingState = "matched";
+    let active = [];
+    let matchingError = "";
+    if (!defaultBranch) {
+      matchingState = "unknown";
+      matchingError = "Repository default branch is not readable.";
+    } else {
+      active = snapshot.rulesets.value.filter((ruleset) => {
+        if (ruleset.target !== "branch" || ruleset.enforcement !== "active") return false;
+        const refName = ruleset.conditions?.ref_name;
+        const includes = refName?.include;
+        const excludes = refName?.exclude ?? [];
+        if (!Array.isArray(includes) || includes.length === 0) {
+          matchingState = "unknown";
+          matchingError = `Ruleset ${ruleset.name ?? "unknown"} has missing or unsupported include conditions.`;
+          return false;
+        }
+        const includeResults = includes.map(matchesRef);
+        if (includeResults.some((result) => result.unsupported)) {
+          matchingState = "unknown";
+          matchingError = `Ruleset ${ruleset.name ?? "unknown"} has unsupported include matching.`;
+          return false;
+        }
+        if (!includeResults.some((result) => result.matched)) return false;
+        if (!Array.isArray(excludes)) {
+          matchingState = "unknown";
+          matchingError = `Ruleset ${ruleset.name ?? "unknown"} has unsupported exclude conditions.`;
+          return false;
+        }
+        const excludeResults = excludes.map(matchesRef);
+        if (excludeResults.some((result) => result.unsupported)) {
+          matchingState = "unknown";
+          matchingError = `Ruleset ${ruleset.name ?? "unknown"} has unsupported exclude matching.`;
+          return false;
+        }
+        return !excludeResults.some((result) => result.matched);
+      });
     }
-    const queue = rule("merge_queue");
-    out.push(finding(8, "Merge queue required", queue ? "pass" : ownerType === "User" ? "info" : "gap",
-      queue ? `${queue.parameters.merge_method}, ${queue.parameters.grouping_strategy}` :
-        ownerType === "User" ? "Not available for repositories owned by a personal account. Use governance/rulesets/governed-main-merge-queue.json in an organization-owned copy." :
-          "No merge_queue rule. Consider governance/rulesets/governed-main-merge-queue.json for busy branches."));
+
+    if (matchingState === "unknown") {
+      unknownRulesets({ error: matchingError });
+    } else {
+      const rules = active.flatMap((ruleset) => (ruleset.rules ?? []).map((rule) => ({ ...rule, ruleset: ruleset.name })));
+      const ruleEntries = (type) => rules.filter((entry) => entry.type === type);
+      const rule = (type) => ruleEntries(type)[0];
+      out.push(finding(6, "Active default-branch ruleset", active.length ? "pass" : "gap",
+        active.length ? active.map((ruleset) => ruleset.name).join(", ") : "No active ruleset targets the default branch."));
+
+      const prEntries = ruleEntries("pull_request");
+      const pr = prEntries.reduce((effective, entry) => {
+        const params = entry.parameters ?? {};
+        return {
+          require_code_owner_review: effective.require_code_owner_review || params.require_code_owner_review === true,
+          dismiss_stale_reviews_on_push: effective.dismiss_stale_reviews_on_push || params.dismiss_stale_reviews_on_push === true,
+          required_approving_review_count: Math.max(effective.required_approving_review_count, params.required_approving_review_count ?? 0)
+        };
+      }, { require_code_owner_review: false, dismiss_stale_reviews_on_push: false, required_approving_review_count: 0 });
+      out.push(finding(6, "Pull request required", prEntries.length ? "pass" : "gap", prEntries.length ? "Direct pushes to the default branch are blocked." : "No pull_request rule."));
+      const checkEntries = ruleEntries("required_status_checks");
+      const contexts = [...new Set(checkEntries.flatMap((entry) => (entry.parameters?.required_status_checks ?? []).map((check) => check.context)))];
+      const strictRequired = checkEntries.some((entry) => entry.parameters?.strict_required_status_checks_policy === true);
+      out.push(finding(6, "Required status checks", contexts.length ? "pass" : "gap",
+        contexts.length ? `${contexts.join(", ")}${strictRequired ? " (branch must be up to date)" : ""}` : "No required checks."));
+      const hasNonFastForward = ruleEntries("non_fast_forward").length > 0;
+      const hasDeletion = ruleEntries("deletion").length > 0;
+      out.push(finding(6, "Force-push and deletion blocked", hasNonFastForward && hasDeletion ? "pass" : "gap",
+        `non_fast_forward: ${hasNonFastForward}, deletion: ${hasDeletion}`));
+      out.push(finding(7, "CODEOWNERS approval required", prEntries.length && pr.require_code_owner_review ? "pass" : "gap",
+        `require_code_owner_review: ${pr.require_code_owner_review}; approvals required: ${pr.required_approving_review_count}`));
+      out.push(finding(7, "Stale approvals dismissed on push", prEntries.length && pr.dismiss_stale_reviews_on_push ? "pass" : "gap",
+        `dismiss_stale_reviews_on_push: ${pr.dismiss_stale_reviews_on_push}`));
+      const bypass = active.flatMap((ruleset) => (ruleset.bypass_actors ?? []).map((actor) => `${ruleset.name}: ${actor.actor_type} ${actor.actor_id ?? ""} (${actor.bypass_mode})`.replace(" ()", "")));
+      out.push(finding(7, "No standing ruleset bypass", bypass.length ? "gap" : "pass",
+        bypass.length ? `Bypass actors: ${bypass.join("; ")}. Anyone listed can merge without the review gate.` : "No bypass actors."));
+      if (rule("copilot_code_review")) {
+        out.push(finding(7, "Copilot code review rule", "info", "Requests AI review automatically. It comments; it does not count as the required human approval."));
+      }
+      const queue = rule("merge_queue");
+      out.push(finding(8, "Merge queue required", queue ? "pass" : ownerType === "User" ? "info" : "gap",
+        queue ? `${queue.parameters.merge_method}, ${queue.parameters.grouping_strategy}` :
+          ownerType === "User" ? "Not available for repositories owned by a personal account. Use governance/rulesets/governed-main-merge-queue.json in an organization-owned copy." :
+            "No merge_queue rule. Consider governance/rulesets/governed-main-merge-queue.json for busy branches."));
+    }
   }
 
   if (!snapshot.environment.ok) {
     unknown(8, `Environment ${ENVIRONMENT}`, snapshot.environment);
+    unknown(8, "Deployment branches restricted", snapshot.environment);
   } else {
     const environment = snapshot.environment.value;
     const reviewers = environment.protection_rules?.find((rule) => rule.type === "required_reviewers");
@@ -95,9 +191,22 @@ export function evaluateLive(snapshot) {
       reviewers?.prevent_self_review ? "The person who triggers a run cannot approve it." : "prevent_self_review is off: approvals may not be independent."));
     out.push(finding(8, "Administrators cannot bypass the environment", environment.can_admins_bypass === false ? "pass" : "gap",
       `can_admins_bypass: ${environment.can_admins_bypass}`));
-    const policies = snapshot.branchPolicies.ok ? snapshot.branchPolicies.value.branch_policies?.map((policy) => policy.name) ?? [] : [];
-    out.push(finding(8, "Deployment branches restricted", policies.length ? "pass" : "gap",
-      policies.length ? `Allowed: ${policies.join(", ")}` : "No deployment branch policy found."));
+    const policy = environment.deployment_branch_policy;
+    if (policy?.protected_branches === true) {
+      out.push(finding(8, "Deployment branches restricted", "pass", "Protected branches only."));
+    } else if (policy?.custom_branch_policies === true) {
+      if (!snapshot.branchPolicies.ok) {
+        unknown(8, "Deployment branches restricted", snapshot.branchPolicies);
+      } else {
+        const policies = snapshot.branchPolicies.value.branch_policies?.map((entry) => entry.name) ?? [];
+        out.push(finding(8, "Deployment branches restricted", policies.length ? "pass" : "gap",
+          policies.length ? `Allowed: ${policies.join(", ")}` : "No custom deployment branch policy found."));
+      }
+    } else if (policy === null || (policy?.protected_branches === false && policy?.custom_branch_policies === false)) {
+      out.push(finding(8, "Deployment branches restricted", "gap", "Deployment branches are not restricted."));
+    } else {
+      out.push(finding(8, "Deployment branches restricted", "unknown", "Deployment branch policy is not readable."));
+    }
   }
 
   if (!snapshot.workflowPermissions.ok) {
@@ -131,12 +240,18 @@ export function evaluateLive(snapshot) {
     `Repository Actions secrets: ${count(snapshot.repoSecrets)}; ${ENVIRONMENT} environment secrets: ${count(snapshot.envSecrets)}. Names and values are not printed.`));
 
   if (snapshot.latestRun && snapshot.approvals.ok) {
-    const approvals = snapshot.approvals.value.map((entry) => `${entry.user?.login} ${entry.state} at ${entry.environments?.map((env) => env.name).join(", ")}`);
+    const approvals = snapshot.approvals.value.filter((entry) => entry.environments?.some((env) => env.name === ENVIRONMENT));
     const waiting = ["waiting", "pending", "queued", "requested"].includes(snapshot.latestRun.status);
-    out.push(finding(10, "Latest release rehearsal approval", approvals.length ? "pass" : waiting ? "info" : "gap",
-      approvals.length ? `${approvals.join("; ")} (run ${snapshot.latestRun.html_url})`
-        : waiting ? `Run is ${snapshot.latestRun.status} with no approval recorded yet: ${snapshot.latestRun.html_url}`
-          : `No recorded approval on ${snapshot.latestRun.html_url} (${snapshot.latestRun.conclusion ?? snapshot.latestRun.status})`));
+    const states = new Set(approvals.map((entry) => entry.state));
+    const status = !approvals.length ? (waiting ? "info" : "gap")
+      : states.size > 1 || !["approved", "rejected"].includes(approvals[0].state) ? "unknown"
+        : approvals[0].state === "approved" ? "pass" : "gap";
+    const detail = !approvals.length
+      ? waiting ? `Run is ${snapshot.latestRun.status} with no ${ENVIRONMENT} review recorded yet: ${snapshot.latestRun.html_url}`
+        : `No ${ENVIRONMENT} review recorded on ${snapshot.latestRun.html_url} (${snapshot.latestRun.conclusion ?? snapshot.latestRun.status})`
+      : states.size > 1 ? `Conflicting ${ENVIRONMENT} reviews; final decision cannot be determined from review history: ${snapshot.latestRun.html_url}`
+        : `${ENVIRONMENT} review state: ${approvals[0].state} (run ${snapshot.latestRun.html_url})`;
+    out.push(finding(10, "Latest release rehearsal approval", status, detail));
   } else {
     out.push(finding(10, "Latest release rehearsal approval", "unknown", snapshot.approvals.error ?? "not readable"));
   }
