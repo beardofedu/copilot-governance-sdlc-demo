@@ -29,7 +29,7 @@
     .screen{border-left:4px solid #8b949e;background:#1c2128;padding:.8rem 1.2rem;border-radius:4px;margin:1rem 0}
     dl.qa{max-width:90ch;margin:.5rem 0}dl.qa dt{font-weight:650;margin-top:1rem}dl.qa dd{margin:.25rem 0 0 1.2rem;color:var(--muted)}
     footer{color:var(--muted)}@media(max-width:750px){header,main,footer{padding:1.2rem}.grid{grid-template-columns:1fr}section{padding:1rem}}
-    @media print{:root{color-scheme:light;background:white;color:#111}nav,button,.skip{display:none}header,main,footer{max-width:none;padding:.5rem}section,.card,blockquote,.callout,pre,.see,.screen{background:white;color:#111;border-color:#aaa}a,code,summary,.time,.eyebrow,.goal,.transition,ol.steps>li::marker{color:#222}details{display:block}}
+    @media print{:root{color-scheme:light;background:white;color:#111}nav,button,.skip{display:none}header,main,footer{max-width:none;padding:.5rem}section,.card,blockquote,.callout,pre,.see,.screen{background:white;color:#111;border-color:#aaa}a,code,summary,.time,.eyebrow,.goal,.transition,dl.qa dd,ol.steps>li::marker{color:#222}details{display:block}}
   </style>
 </head>
 <body>
@@ -74,7 +74,7 @@
         <dt>CODEOWNERS</dt><dd>A file that names who is responsible for which paths. It routes review requests; it becomes a gate only when an active rule requires code-owner approval.</dd>
         <dt>Ruleset</dt><dd>A repository or organization setting that enforces requirements on branches, such as a pull request, an approving review, or named passing checks before merging to <code>main</code>. Only an <em>Active</em> ruleset enforces anything.</dd>
         <dt>Required check</dt><dd>A workflow job that a ruleset names as mandatory. A workflow file that runs but is not named in an active rule is evidence, not a gate.</dd>
-        <dt>Environment protection</dt><dd>Settings on a deployment environment (here <code>production-demo</code>) such as required reviewers. A workflow job that targets the environment pauses until an eligible reviewer approves.</dd>
+        <dt>Environment protection</dt><dd>Settings on a deployment environment (here <code>production-demo</code>) such as required reviewers. When a required-reviewer rule applies, a workflow job that targets the environment pauses until an eligible reviewer approves. Naming an environment alone creates no gate: without that rule, the job runs immediately.</dd>
       </dl>
     </details>
     <p><strong>Three habits that keep the demo credible:</strong> (1) Say which surface produced a result: local terminal, Copilot client, hosted Actions, or GitHub settings. (2) Do not describe something you did not observe as if it happened. (3) When the app's synthetic policy and the live GitHub settings disagree, point out the mismatch rather than hiding it; it is part of the lesson.</p>
@@ -323,7 +323,7 @@ git push -u origin HEAD</code></pre>
     <details><summary>Likely questions</summary>
       <dl class="qa">
         <dt>"If local tests pass, why wait for hosted checks?"</dt><dd>Local results come from your machine and your working tree. Hosted checks run in a clean, recorded environment on the PR's merge commit, and an active ruleset can require them. Reviewers and auditors can link to them.</dd>
-        <dt>"Does a CodeQL pass mean the code is secure?"</dt><dd>No. It means the configured analysis found no alerts it reports on this revision. It is one evidence source alongside tests and human review.</dd>
+        <dt>"Does a CodeQL pass mean the code is secure?"</dt><dd>No. A green analysis job means the analysis completed, not that it found nothing; analysis can succeed with findings, and a results check can pass with alerts below its failure threshold. Open the PR's code scanning alerts and check the configured thresholds before describing results. It is one evidence source alongside tests and human review.</dd>
         <dt>"Why are the actions pinned to long SHAs?"</dt><dd>A full commit SHA refers to one exact version of a third-party action, so a moved tag cannot silently change what runs. Combined with <code>contents: read</code>, it limits what the workflow can do.</dd>
       </dl>
     </details>
