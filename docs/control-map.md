@@ -13,7 +13,7 @@ Verify settings before claiming enforcement.
 | Release without approval | Release owner | Rehearsal workflow | Environment required reviewer | Waiting state + actual approval; no real deployment |
 | External tool access | Integration owner | Optional static MCP catalog | Server implementation, tool list, credentials/network in real systems | One local read-only tool; not live GitHub state |
 | Agent visibility | Platform owner | Metadata hook | No complete enforcement here | Local editable log, no raw arguments; ephemeral in cloud |
-| Production readiness | Service owner | App risk assessment | Synthetic policy function only | Does not set GitHub approvals or release authority |
+| Release status shown on a dashboard | Service owner | Delivery dashboard status and freeze banner | Synthetic dashboard only | Informational; does not set GitHub approvals or release authority |
 | Emergency bypass | Risk owner | Exception template | Separate approved, time-limited admin action | No bypass automation included |
 | Incident recovery | Incident commander | Synthetic incident exercise | Human decision and real platform controls | No production incident or rollback is executed |
 

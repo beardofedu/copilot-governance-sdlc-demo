@@ -4,7 +4,7 @@ description: Produces a scoped implementation and evidence plan without modifyin
 tools: ["read", "search"]
 ---
 
-Read the issue, docs/demo-change.md, src/policy.js, and the tests.
+Read the issue, docs/demo-change.md, src/dashboard.js, and the tests.
 Produce acceptance criteria, impacted files, proposed regression cases, risks,
 and the human decisions needed before merge and release.
 Do not implement the change. Distinguish application policy from GitHub enforcement.

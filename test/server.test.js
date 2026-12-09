@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createApp } from "../src/server.js";
 
-test("HTTP service exposes the UI, validates requests, and evaluates policy", async (t) => {
+test("HTTP service exposes the UI, validates queries, and returns dashboard data", async (t) => {
   const server = createApp();
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -15,13 +15,15 @@ test("HTTP service exposes the UI, validates requests, and evaluates policy", as
   assert.match(await home.text(), /Training only/);
   assert.ok(home.headers.get("content-security-policy"));
   assert.equal((await fetch(`${url}/missing`)).status, 404);
-  assert.equal((await fetch(`${url}/api/assessments`)).status, 405);
-  assert.equal((await fetch(`${url}/api/assessments`, { method: "POST", body: "{}" })).status, 415);
-  const post = (body) => fetch(`${url}/api/assessments`, { method: "POST", headers: { "Content-Type": "application/json" }, body });
-  assert.equal((await post("{broken")).status, 400);
-  assert.equal((await post("{}")).status, 400);
-  assert.equal((await post(JSON.stringify({ title: "x".repeat(9000) }))).status, 413);
-  const result = await post(JSON.stringify({ title: "Release", environment: "production", databaseMigration: false, customerData: false }));
-  assert.equal(result.status, 200);
-  assert.equal((await result.json()).requiredApprovals, 2);
+  assert.equal((await fetch(`${url}/api/dashboard`, { method: "POST" })).status, 405);
+  for (const query of ["team=unknown", "team=payments&team=platform", "region=eu"]) {
+    const response = await fetch(`${url}/api/dashboard?${query}`);
+    assert.equal(response.status, 400, query);
+    assert.ok((await response.json()).error);
+  }
+  const all = await fetch(`${url}/api/dashboard`);
+  assert.equal(all.status, 200);
+  assert.equal((await all.json()).summary.deploys, 50);
+  const team = await (await fetch(`${url}/api/dashboard?team=platform`)).json();
+  assert.equal(team.summary.services, 2);
 });

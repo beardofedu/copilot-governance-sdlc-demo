@@ -1,0 +1,521 @@
+{
+  "dataset": "Synthetic delivery data for training only. No real services, people, or deployments.",
+  "asOf": "2026-12-11",
+  "teams": [
+    {
+      "id": "payments",
+      "name": "Payments"
+    },
+    {
+      "id": "storefront",
+      "name": "Storefront"
+    },
+    {
+      "id": "platform",
+      "name": "Platform"
+    }
+  ],
+  "services": [
+    {
+      "id": "checkout-api",
+      "name": "Checkout API",
+      "team": "payments",
+      "tier": "critical",
+      "rollbackPlan": true
+    },
+    {
+      "id": "payments-worker",
+      "name": "Payments worker",
+      "team": "payments",
+      "tier": "critical",
+      "rollbackPlan": false
+    },
+    {
+      "id": "catalog-web",
+      "name": "Catalog web",
+      "team": "storefront",
+      "tier": "standard",
+      "rollbackPlan": true
+    },
+    {
+      "id": "search-api",
+      "name": "Search API",
+      "team": "storefront",
+      "tier": "critical",
+      "rollbackPlan": true
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications",
+      "team": "platform",
+      "tier": "standard",
+      "rollbackPlan": false
+    },
+    {
+      "id": "feature-flags",
+      "name": "Feature flags",
+      "team": "platform",
+      "tier": "critical",
+      "rollbackPlan": true
+    }
+  ],
+  "freezeWindows": [
+    {
+      "name": "Holiday change freeze",
+      "start": "2026-12-18",
+      "end": "2027-01-04"
+    }
+  ],
+  "deploys": [
+    {
+      "id": "d-001",
+      "service": "checkout-api",
+      "date": "2026-11-28",
+      "version": "1.1.0",
+      "status": "success",
+      "author": "dev-ana",
+      "note": "Raise worker concurrency"
+    },
+    {
+      "id": "d-002",
+      "service": "feature-flags",
+      "date": "2026-11-28",
+      "version": "1.1.0",
+      "status": "success",
+      "author": "dev-fay",
+      "note": "Update dependency lockfile"
+    },
+    {
+      "id": "d-003",
+      "service": "notifications",
+      "date": "2026-11-29",
+      "version": "1.1.0",
+      "status": "success",
+      "author": "dev-fay",
+      "note": "Add health probe"
+    },
+    {
+      "id": "d-004",
+      "service": "checkout-api",
+      "date": "2026-11-30",
+      "version": "1.2.0",
+      "status": "success",
+      "author": "dev-chen",
+      "note": "Refactor request logging"
+    },
+    {
+      "id": "d-005",
+      "service": "payments-worker",
+      "date": "2026-11-30",
+      "version": "1.1.0",
+      "status": "success",
+      "author": "dev-dara",
+      "note": "Add retry metrics"
+    },
+    {
+      "id": "d-006",
+      "service": "catalog-web",
+      "date": "2026-11-30",
+      "version": "1.1.0",
+      "status": "success",
+      "author": "dev-eli",
+      "note": "Fix pagination edge case"
+    },
+    {
+      "id": "d-007",
+      "service": "search-api",
+      "date": "2026-11-30",
+      "version": "1.1.0",
+      "status": "failed",
+      "author": "dev-fay",
+      "note": "Improve empty-state copy"
+    },
+    {
+      "id": "d-008",
+      "service": "notifications",
+      "date": "2026-11-30",
+      "version": "1.2.0",
+      "status": "success",
+      "author": "dev-ana",
+      "note": "Tune cache headers"
+    },
+    {
+      "id": "d-009",
+      "service": "feature-flags",
+      "date": "2026-11-30",
+      "version": "1.2.0",
+      "status": "success",
+      "author": "dev-bo",
+      "note": "Raise worker concurrency"
+    },
+    {
+      "id": "d-010",
+      "service": "checkout-api",
+      "date": "2026-12-01",
+      "version": "1.3.0",
+      "status": "success",
+      "author": "dev-dara",
+      "note": "Update dependency lockfile"
+    },
+    {
+      "id": "d-011",
+      "service": "catalog-web",
+      "date": "2026-12-01",
+      "version": "1.2.0",
+      "status": "rolled-back",
+      "author": "dev-fay",
+      "note": "Add health probe"
+    },
+    {
+      "id": "d-012",
+      "service": "notifications",
+      "date": "2026-12-01",
+      "version": "1.3.0",
+      "status": "success",
+      "author": "dev-bo",
+      "note": "Refactor request logging"
+    },
+    {
+      "id": "d-013",
+      "service": "checkout-api",
+      "date": "2026-12-02",
+      "version": "1.4.0",
+      "status": "success",
+      "author": "dev-eli",
+      "note": "Add retry metrics"
+    },
+    {
+      "id": "d-014",
+      "service": "payments-worker",
+      "date": "2026-12-02",
+      "version": "1.2.0",
+      "status": "failed",
+      "author": "dev-fay",
+      "note": "Fix pagination edge case"
+    },
+    {
+      "id": "d-015",
+      "service": "catalog-web",
+      "date": "2026-12-02",
+      "version": "1.3.0",
+      "status": "success",
+      "author": "dev-ana",
+      "note": "Improve empty-state copy"
+    },
+    {
+      "id": "d-016",
+      "service": "search-api",
+      "date": "2026-12-02",
+      "version": "1.2.0",
+      "status": "success",
+      "author": "dev-bo",
+      "note": "Tune cache headers"
+    },
+    {
+      "id": "d-017",
+      "service": "notifications",
+      "date": "2026-12-02",
+      "version": "1.4.0",
+      "status": "success",
+      "author": "dev-chen",
+      "note": "Raise worker concurrency"
+    },
+    {
+      "id": "d-018",
+      "service": "feature-flags",
+      "date": "2026-12-02",
+      "version": "1.3.0",
+      "status": "success",
+      "author": "dev-dara",
+      "note": "Update dependency lockfile"
+    },
+    {
+      "id": "d-019",
+      "service": "payments-worker",
+      "date": "2026-12-03",
+      "version": "1.3.0",
+      "status": "success",
+      "author": "dev-ana",
+      "note": "Add health probe"
+    },
+    {
+      "id": "d-020",
+      "service": "search-api",
+      "date": "2026-12-03",
+      "version": "1.3.0",
+      "status": "success",
+      "author": "dev-chen",
+      "note": "Refactor request logging"
+    },
+    {
+      "id": "d-021",
+      "service": "feature-flags",
+      "date": "2026-12-03",
+      "version": "1.4.0",
+      "status": "failed",
+      "author": "dev-eli",
+      "note": "Add retry metrics"
+    },
+    {
+      "id": "d-022",
+      "service": "checkout-api",
+      "date": "2026-12-04",
+      "version": "1.5.0",
+      "status": "rolled-back",
+      "author": "dev-ana",
+      "note": "Fix pagination edge case"
+    },
+    {
+      "id": "d-023",
+      "service": "payments-worker",
+      "date": "2026-12-04",
+      "version": "1.4.0",
+      "status": "success",
+      "author": "dev-bo",
+      "note": "Improve empty-state copy"
+    },
+    {
+      "id": "d-024",
+      "service": "catalog-web",
+      "date": "2026-12-04",
+      "version": "1.4.0",
+      "status": "success",
+      "author": "dev-chen",
+      "note": "Tune cache headers"
+    },
+    {
+      "id": "d-025",
+      "service": "search-api",
+      "date": "2026-12-04",
+      "version": "1.4.0",
+      "status": "success",
+      "author": "dev-dara",
+      "note": "Raise worker concurrency"
+    },
+    {
+      "id": "d-026",
+      "service": "notifications",
+      "date": "2026-12-04",
+      "version": "1.5.0",
+      "status": "success",
+      "author": "dev-eli",
+      "note": "Update dependency lockfile"
+    },
+    {
+      "id": "d-027",
+      "service": "feature-flags",
+      "date": "2026-12-04",
+      "version": "1.5.0",
+      "status": "success",
+      "author": "dev-fay",
+      "note": "Add health probe"
+    },
+    {
+      "id": "d-028",
+      "service": "search-api",
+      "date": "2026-12-05",
+      "version": "1.5.0",
+      "status": "failed",
+      "author": "dev-eli",
+      "note": "Refactor request logging"
+    },
+    {
+      "id": "d-029",
+      "service": "catalog-web",
+      "date": "2026-12-06",
+      "version": "1.5.0",
+      "status": "success",
+      "author": "dev-eli",
+      "note": "Add retry metrics"
+    },
+    {
+      "id": "d-030",
+      "service": "payments-worker",
+      "date": "2026-12-07",
+      "version": "1.5.0",
+      "status": "success",
+      "author": "dev-eli",
+      "note": "Fix pagination edge case"
+    },
+    {
+      "id": "d-031",
+      "service": "search-api",
+      "date": "2026-12-07",
+      "version": "1.6.0",
+      "status": "success",
+      "author": "dev-ana",
+      "note": "Improve empty-state copy"
+    },
+    {
+      "id": "d-032",
+      "service": "feature-flags",
+      "date": "2026-12-07",
+      "version": "1.6.0",
+      "status": "success",
+      "author": "dev-chen",
+      "note": "Tune cache headers"
+    },
+    {
+      "id": "d-033",
+      "service": "checkout-api",
+      "date": "2026-12-08",
+      "version": "1.6.0",
+      "status": "rolled-back",
+      "author": "dev-eli",
+      "note": "Raise worker concurrency"
+    },
+    {
+      "id": "d-034",
+      "service": "payments-worker",
+      "date": "2026-12-08",
+      "version": "1.6.0",
+      "status": "success",
+      "author": "dev-fay",
+      "note": "Update dependency lockfile"
+    },
+    {
+      "id": "d-035",
+      "service": "catalog-web",
+      "date": "2026-12-08",
+      "version": "1.6.0",
+      "status": "failed",
+      "author": "dev-ana",
+      "note": "Add health probe"
+    },
+    {
+      "id": "d-036",
+      "service": "search-api",
+      "date": "2026-12-08",
+      "version": "1.7.0",
+      "status": "success",
+      "author": "dev-bo",
+      "note": "Refactor request logging"
+    },
+    {
+      "id": "d-037",
+      "service": "notifications",
+      "date": "2026-12-08",
+      "version": "1.6.0",
+      "status": "success",
+      "author": "dev-chen",
+      "note": "Add retry metrics"
+    },
+    {
+      "id": "d-038",
+      "service": "feature-flags",
+      "date": "2026-12-08",
+      "version": "1.7.0",
+      "status": "success",
+      "author": "dev-dara",
+      "note": "Fix pagination edge case"
+    },
+    {
+      "id": "d-039",
+      "service": "checkout-api",
+      "date": "2026-12-09",
+      "version": "1.7.0",
+      "status": "success",
+      "author": "dev-fay",
+      "note": "Improve empty-state copy"
+    },
+    {
+      "id": "d-040",
+      "service": "catalog-web",
+      "date": "2026-12-09",
+      "version": "1.7.0",
+      "status": "success",
+      "author": "dev-bo",
+      "note": "Tune cache headers"
+    },
+    {
+      "id": "d-041",
+      "service": "notifications",
+      "date": "2026-12-09",
+      "version": "1.7.0",
+      "status": "success",
+      "author": "dev-dara",
+      "note": "Raise worker concurrency"
+    },
+    {
+      "id": "d-042",
+      "service": "checkout-api",
+      "date": "2026-12-10",
+      "version": "1.8.0",
+      "status": "failed",
+      "author": "dev-ana",
+      "note": "Update dependency lockfile"
+    },
+    {
+      "id": "d-043",
+      "service": "payments-worker",
+      "date": "2026-12-10",
+      "version": "1.7.0",
+      "status": "success",
+      "author": "dev-bo",
+      "note": "Add health probe"
+    },
+    {
+      "id": "d-044",
+      "service": "catalog-web",
+      "date": "2026-12-10",
+      "version": "1.8.0",
+      "status": "rolled-back",
+      "author": "dev-chen",
+      "note": "Render <script>alert('release')</script> safely in notes"
+    },
+    {
+      "id": "d-045",
+      "service": "search-api",
+      "date": "2026-12-10",
+      "version": "1.8.0",
+      "status": "success",
+      "author": "dev-dara",
+      "note": "Add retry metrics"
+    },
+    {
+      "id": "d-046",
+      "service": "notifications",
+      "date": "2026-12-10",
+      "version": "1.8.0",
+      "status": "success",
+      "author": "dev-eli",
+      "note": "Fix pagination edge case"
+    },
+    {
+      "id": "d-047",
+      "service": "feature-flags",
+      "date": "2026-12-10",
+      "version": "1.8.0",
+      "status": "success",
+      "author": "dev-fay",
+      "note": "Improve empty-state copy"
+    },
+    {
+      "id": "d-048",
+      "service": "payments-worker",
+      "date": "2026-12-11",
+      "version": "1.8.0",
+      "status": "success",
+      "author": "dev-chen",
+      "note": "Tune cache headers"
+    },
+    {
+      "id": "d-049",
+      "service": "search-api",
+      "date": "2026-12-11",
+      "version": "1.9.0",
+      "status": "failed",
+      "author": "dev-eli",
+      "note": "Raise worker concurrency"
+    },
+    {
+      "id": "d-050",
+      "service": "feature-flags",
+      "date": "2026-12-11",
+      "version": "1.9.0",
+      "status": "success",
+      "author": "dev-ana",
+      "note": "Update dependency lockfile"
+    }
+  ]
+}
