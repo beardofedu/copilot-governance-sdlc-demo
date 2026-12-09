@@ -54,8 +54,10 @@ curl -sS http://127.0.0.1:3000/api/assessments \
 
 - Read [SETUP.md](SETUP.md) for the complete file-by-file configuration inventory,
   local setup, hosted settings, optional integrations, fork reproduction, and troubleshooting.
-- Complete [administrator setup](docs/admin-setup.md), especially the main ruleset and
-  `production-demo` required reviewer. Git clones and forks do **not** copy these settings.
+- In this repository the `Governed main` ruleset and the `production-demo` required
+  reviewer (`@beardofedu`) are **already active**; re-verify them with the commands in
+  [SETUP.md](SETUP.md). Git clones and forks do **not** copy these settings, so forks must
+  complete [administrator setup](docs/admin-setup.md).
 - Invite a second human with write access for a real approval demonstration.
   CODEOWNER `@beardofedu` must be replaced with a valid owner in forks.
 - Check feature availability in the actual account: Copilot entitlement/policies,
