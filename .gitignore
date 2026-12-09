@@ -1,0 +1,6 @@
+node_modules/
+.demo-evidence/
+.env
+.env.*
+!.env.example
+.DS_Store

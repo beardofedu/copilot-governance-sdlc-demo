@@ -1,0 +1,20 @@
+{
+  "merge-review": {
+    "owner": "Repository administrator",
+    "enforcement": "Active main-branch ruleset requiring pull requests and human CODEOWNER review",
+    "evidence": "Live ruleset settings plus a blocked unapproved merge",
+    "caveat": "CODEOWNERS is routing only until the matching approval rule is active."
+  },
+  "release-approval": {
+    "owner": "Release approver",
+    "enforcement": "production-demo environment required reviewer",
+    "evidence": "Workflow waiting for review, then approval and commit-linked artifact",
+    "caveat": "This repository rehearses release; it deploys nothing."
+  },
+  "agent-boundary": {
+    "owner": "Platform administrator",
+    "enforcement": "Execution permissions and external repository gates",
+    "evidence": "Selected tool profile, actual available tools, and repository settings",
+    "caveat": "Instructions and this static catalog are not security controls."
+  }
+}

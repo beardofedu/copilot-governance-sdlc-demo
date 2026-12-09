@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Instructor runbook: demonstrate governed Copilot work across the entire SDLC, with prompts, expected evidence, and fallbacks.">
+  <title>Governed SDLC | Presenter runbook</title>
+  <style>
+    :root{color-scheme:dark;font:17px/1.7 system-ui,sans-serif;background:#0d1117;color:#e6edf3;--muted:#b1bac4;--line:#484f58;--accent:#79c0ff}
+    *{box-sizing:border-box}body{margin:0}header,main,footer{max-width:1120px;margin:auto;padding:2rem}
+    header{padding-top:4rem}h1{font-size:clamp(2.6rem,6vw,4.7rem);line-height:1.08;max-width:850px;margin:.7rem 0 1.5rem}
+    h2{font-size:2rem;line-height:1.2}h3{margin:1.5rem 0 .4rem}a{color:var(--accent);text-underline-offset:.2em}
+    p{max-width:85ch}.eyebrow,.time{font:700 .85rem/1.5 ui-monospace,monospace;letter-spacing:.08em;color:#7ee787;text-transform:uppercase}
+    nav{display:flex;flex-wrap:wrap;gap:.7rem 1.3rem;padding:1.5rem 0;border-block:1px solid var(--line)}
+    section{scroll-margin-top:1rem;margin:0 0 2rem;padding:1.7rem;border:1px solid var(--line);border-radius:12px;background:#161b22}
+    .lead{font-size:1.25rem;color:var(--muted)}.callout{border-left:4px solid #d29922;background:#292115;padding:1rem 1.3rem;border-radius:4px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.card{padding:1rem;border:1px solid var(--line);border-radius:8px}
+    .tag{font:700 .8rem/1.4 ui-monospace,monospace;padding:.2rem .5rem;background:#1f3a2a;color:#7ee787;border-radius:4px}
+    .guide{background:#302750;color:#d2a8ff}.optional{background:#342c1c;color:#f2cc60}
+    pre{padding:1.2rem;background:#0d1117;border:1px solid var(--line);border-radius:7px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem}
+    code{font-family:ui-monospace,monospace;color:#a5d6ff}blockquote{margin:1rem 0;padding:.6rem 1.2rem;border-left:3px solid var(--accent);background:#101e2c}
+    summary{cursor:pointer;color:var(--accent);font-weight:650}details{margin:1rem 0;border-top:1px solid var(--line);padding-top:1rem}
+    table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:.8rem;border-bottom:1px solid var(--line)}
+    .table-wrap{overflow-x:auto}button{background:#238636;color:#fff;border:1px solid #7ee787;border-radius:5px;font:inherit;padding:.5rem 1rem;cursor:pointer}
+    :focus-visible{outline:3px solid #79c0ff;outline-offset:4px}.skip{position:absolute;top:-100px}.skip:focus{top:0}
+    footer{color:var(--muted)}@media(max-width:750px){header,main,footer{padding:1.2rem}.grid{grid-template-columns:1fr}section{padding:1rem}}
+    @media print{:root{color-scheme:light;background:white;color:#111}nav,button,.skip{display:none}header,main,footer{max-width:none;padding:.5rem}section,.card,blockquote,.callout,pre{background:white;color:#111;border-color:#aaa}a,code,summary,.time,.eyebrow{color:#222}section{break-inside:avoid}details{display:block}}
+  </style>
+</head>
+<body>
+<a class="skip" href="#preflight">Skip to runbook</a>
+<header>
+  <p class="eyebrow">Presenter field guide / reviewed December 8, 2026</p>
+  <h1>One change.<br>The entire governed SDLC.</h1>
+  <p class="lead">A practical demonstration of how Copilot instructions, agents, skills, hooks, and MCP fit inside real review and delivery controls. Explicit actions, prompts, talking points, evidence, and fallbacks at every stage.</p>
+  <p><a href="https://github.com/beardofedu/copilot-governance-sdlc-demo">Demo repository</a> · <a href="https://beardofedu.github.io/copilot-governance-practices-training/">Training course</a> · <a href="https://beardofedu.github.io/awesome-copilot-governance/">Awesome Copilot Governance</a></p>
+  <nav aria-label="Runbook stages">
+    <a href="#preflight">Preflight</a><a href="#story">Story</a><a href="#plan">Plan</a><a href="#customize">Customize</a><a href="#build">Build</a><a href="#verify">Verify</a><a href="#review">Review</a><a href="#release">Release</a><a href="#operate">Operate</a><a href="#optional">Hooks + MCP</a><a href="#reset">Reset</a>
+  </nav>
+  <p class="callout"><strong>Never blur the boundary:</strong> the service evaluates a synthetic policy; it does not set GitHub permissions. A committed workflow is not an active protection rule. The release job is a rehearsal and deploys nothing. A narrated fallback is not evidence that a live control worked.</p>
+</header>
+<main>
+  <section id="preflight">
+    <p class="eyebrow">Before the room fills</p><h2>Make the happy path boring.</h2>
+    <div class="grid">
+      <div class="card"><h3>Local baseline</h3><p>Node.js 24+, npm, git. Clone, run verification, start the app. No npm dependencies or credentials required.</p></div>
+      <div class="card"><h3>GitHub baseline</h3><p>Actions enabled; passing verify and CodeQL runs; active main ruleset; valid CODEOWNER; protected production-demo environment. Invite a second human reviewer.</p></div>
+      <div class="card"><h3>Copilot baseline</h3><p>Approved entitlement and client. Inspect discovered instructions, agents, skill, and available tools. Rehearse exact UI names in the presenting client.</p></div>
+    </div>
+    <pre><code>git clone https://github.com/beardofedu/copilot-governance-sdlc-demo.git
+cd copilot-governance-sdlc-demo
+npm ci --ignore-scripts
+npm run verify
+npm start
+# Open http://127.0.0.1:3000 in a browser.
+# Use a second terminal for git and test commands.</code></pre>
+    <p><strong>Required preparation:</strong> <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/admin-setup.md">Administrator setup</a>. A fork does not inherit rulesets or environment reviewers. A solo presenter can show a blocked merge without completing it.</p>
+    <details open><summary>Choose your route</summary>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Route</th><th>Pacing</th><th>What to leave out</th></tr></thead>
+        <tbody>
+          <tr><td>25-minute course insert</td><td>Story 2m; plan/customize 4m; build 6m; verify/review 6m; release 4m; operate/close 3m.</td><td>Use local implementation, not a long cloud wait. Keep hooks/MCP as a code walkthrough or optional extension.</td></tr>
+          <tr><td>45-minute technical workshop</td><td>Core route plus 10m for hooks/MCP and 10m for participant policy design and questions.</td><td>Do not configure enterprise policies live or introduce real production credentials.</td></tr>
+          <tr><td>10-minute fallback</td><td>App comparison 2m; customization files 2m; tests 2m; ruleset/environment settings 2m; evidence and incident 2m.</td><td>No live code generation required. Label code/settings walkthroughs honestly.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+  </section>
+
+  <section id="story">
+    <p class="time">Stage 1 / 2 minutes</p><h2>Discover: a requirement, not a vague prompt.</h2>
+    <p><span class="tag guide">Guidance + human scope</span></p>
+    <h3>Show / do</h3>
+    <p>Open the app. Evaluate the default staging change, then production. Point to risk, approval count, checks, and the explicit illustrative-policy notice. Open the repository's <strong>Governed change</strong> issue form and the seeded rollback-readiness issue, if present.</p>
+    <h3>Say</h3>
+    <blockquote>"We are improving a release-readiness service. Production changes already need more scrutiny, but the service never asks whether we have a rollback plan. Copilot needs a bounded requirement, not permission to redesign our governance."</blockquote>
+    <h3>Acceptance criteria to highlight</h3>
+    <p>Production requires a boolean rollback-plan field; missing/wrong-type input is rejected; false means not ready; true means ready. Staging remains compatible. Existing risk and approval fields remain. The UI gets an accessible checkbox. No governance controls change.</p>
+    <p><strong>Evidence:</strong> <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/demo-change.md">Full requirement and first regression test</a>. <strong>Audience question:</strong> "Which parts of this request would you allow an agent to decide?"</p>
+    <details><summary>Fallback</summary><p>Open docs/demo-change.md locally. A committed requirement supports the same planning discussion without claiming an issue was created or a cloud task assigned.</p></details>
+  </section>
+
+  <section id="plan">
+    <p class="time">Stage 2 / 2 minutes</p><h2>Plan with a deliberately narrow agent.</h2>
+    <p><span class="tag">Tool selection</span> <span class="tag guide">Human plan decision</span></p>
+    <h3>Show / do</h3>
+    <p>Select <strong>Governance planner</strong>. Open <code>.github/agents/planner.agent.md</code> and show <code>tools: ["read", "search"]</code>. Inspect the client's actual tool list. This profile has no editor or command tool; its written promise is not the reason those tools are absent.</p>
+    <h3>Paste</h3>
+    <pre><code>Read docs/demo-change.md and the current service/tests.
+Produce a scoped plan: acceptance criteria, impacted files,
+positive/negative regression cases, risks, and human decisions.
+Do not implement. Distinguish application policy from GitHub enforcement.</code></pre>
+    <h3>Say</h3>
+    <blockquote>"The profile reduces the available tool surface. It does not create an operating-system sandbox or change GitHub permissions. I still review the plan before selecting an agent that can execute commands."</blockquote>
+    <p><strong>Expected evidence:</strong> plan limited to src/, public/, and test/; missing/wrong-type production inputs; unchanged staging behavior; a separate human review and release decision.</p>
+    <details><summary>Fallback</summary><p>Read the profile and requirement manually. Explain the tool selection as configuration, not proof the current client loaded it. If the client ignores a profile field, do not claim a read-only boundary was observed.</p></details>
+  </section>
+
+  <section id="customize">
+    <p class="time">Stage 3 / 2 minutes</p><h2>Customize behavior without inventing authority.</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Open</th><th>Say</th><th>Boundary</th></tr></thead>
+      <tbody>
+        <tr><td>.github/copilot-instructions.md</td><td>"Shared repository conventions: no dependencies without reason, explicit errors, actual test evidence, no weakening controls."</td><td>Behavioral guidance, not access control.</td></tr>
+        <tr><td>.github/instructions/tests.instructions.md</td><td>"applyTo targets test files, so specialist expectations travel with the relevant path."</td><td>Client support and discovery matter.</td></tr>
+        <tr><td>.github/agents/implementer.agent.md</td><td>"A role profile chooses tools and a task style. execute is broad, so shell access deserves scrutiny."</td><td>No automatic credential or network restriction.</td></tr>
+        <tr><td>.github/skills/release-evidence/SKILL.md</td><td>"A skill packages a reusable evidence procedure. It pre-approves no tools and grants no new permission."</td><td>Procedure, not authorization.</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Ask:</strong> "If the instruction says not to merge but the identity can merge, where is the real boundary?" Answer: execution permissions and active platform controls, not the sentence.</p>
+  </section>
+
+  <section id="build">
+    <p class="time">Stage 4 / 6 minutes</p><h2>Build: start with evidence that the feature is missing.</h2>
+    <h3>Show / do</h3>
+    <p>Start from a clean clone of main. Create a fresh demo branch; do not overwrite an existing branch. Add the first regression test from docs/demo-change.md to test/policy.test.js and run npm test. Point to the missing readyForRelease field as the reason for failure.</p>
+    <pre><code>git status --short
+git switch -c demo/rollback-readiness
+npm test</code></pre>
+    <p>Select <strong>Governed implementer</strong> only after discussing the plan.</p>
+    <h3>Paste</h3>
+    <pre><code>Implement docs/demo-change.md on this demo branch.
+Start with regression tests. Preserve existing response fields.
+Update existing production test fixtures to explicitly provide the new field.
+Use the release-evidence skill for the handoff and run npm run verify.
+Change only src/, public/, and test/. Do not change controls to pass checks.
+Do not merge, deploy, or change repository settings.</code></pre>
+    <h3>Say</h3>
+    <blockquote>"The failing test makes the request observable. We are not asking the agent to prove itself correct by writing a success summary. We inspect the resulting code and test behavior."</blockquote>
+    <p><strong>Expected evidence:</strong> regression first fails for the absent field; implementation validates booleans and preserves staging compatibility; UI uses textContent; verification then passes. Re-evaluate the production form with the new checkbox unchecked and checked.</p>
+    <details><summary>Optional cloud-agent route</summary><p>Use the supported issue-assignment or task UI after confirming the repository's entitlement and policy. Show the session and generated PR; inspect requested Actions approval before running workflows. GitHub's documented cloud safeguards are not a claim about a local agent. Do not wait indefinitely in the room: keep the local route ready and identify which surface actually produced each result.</p></details>
+    <details><summary>Fallback / timeout</summary><p>If generation takes too long, stop at the failing test and use the explicit acceptance criteria to discuss the expected fix. Continue with the unchanged passing main baseline for a release rehearsal. Do not call an unfinished feature complete or pretend main contains it.</p></details>
+  </section>
+
+  <section id="verify">
+    <p class="time">Stage 5 / 3 minutes</p><h2>Verify the behavior, not the agent's confidence.</h2>
+    <pre><code>npm run verify
+git diff --stat
+git diff -- src/ public/ test/</code></pre>
+    <h3>Show / do</h3>
+    <p>Inspect the diff and confirm no protected control files changed. Open the CI workflow's read-only token permissions and immutable action references. Show the CodeQL workflow separately from unit/HTTP checks. Push the demo branch and open a PR through the normal UI, retaining the PR evidence template.</p>
+    <h3>Say</h3>
+    <blockquote>"Unit tests cover policy decisions; HTTP tests cover the boundary; CodeQL adds static analysis. Each supplies different evidence, and none proves universal safety. A check becomes a merge gate only when an active rule requires that exact check."</blockquote>
+    <p><strong>Expected evidence:</strong> production true/false/missing/string/null cases, unchanged staging, explicit 400 errors, passing existing tests, and hosted checks on the actual PR head revision. Do not use a previous main run as evidence for new PR code.</p>
+    <p><strong>Watch for:</strong> weakening assertions, treating "false" as truthy, silently defaulting missing production input, changing workflow checks, logging bodies, or inserting HTML from generated responses.</p>
+    <details><summary>Fallback</summary><p>Local npm run verify demonstrates local checks only. If CodeQL or hosted Actions is unavailable, state that hosted evidence is missing. Do not remove required checks to make the merge available.</p></details>
+  </section>
+
+  <section id="review">
+    <p class="time">Stage 6 / 3 minutes</p><h2>Review: advice is not approval.</h2>
+    <h3>Show / do</h3>
+    <p>Select <strong>Evidence reviewer</strong> for an optional read/search-only review. Supply the actual diff and test output if the profile cannot retrieve them. If available, request Copilot code review in the PR and show its advisory findings. Then open CODEOWNERS, the live main ruleset, and the PR merge box.</p>
+    <pre><code>Review the supplied diff against docs/demo-change.md.
+Identify concrete correctness or missing-evidence concerns.
+Do not edit files or claim tests were run. State what evidence is unavailable.
+Do not approve or merge.</code></pre>
+    <h3>Say</h3>
+    <blockquote>"CODEOWNERS routes responsibility; the active required-review rule turns it into a gate. AI review helps the reviewer, but the accountable human decides. Authors cannot approve their own PRs."</blockquote>
+    <p><strong>Expected evidence:</strong> real checks on the PR revision plus an outstanding required approval before a second human approves. The synthetic app's suggested two approvals are not automatically enforced by a one-approval ruleset. Explain that mismatch rather than hiding it.</p>
+    <p><strong>Audience question:</strong> "What should happen if the agent changes its own instruction or workflow file?" Answer: valid code ownership, protected review/check requirements, and a human scope decision; not blind trust in the new text.</p>
+    <details><summary>Solo presenter fallback</summary><p>Show the actual blocked/pending approval state and leave the PR open. Do not bypass main protections. Continue with the release rehearsal of main, clearly stating it does not include the unmerged feature.</p></details>
+  </section>
+
+  <section id="release">
+    <p class="time">Stage 7 / 4 minutes</p><h2>Release rehearsal: a separate approval boundary.</h2>
+    <p><span class="tag">Live environment gate when configured</span> <span class="tag optional">No actual deployment</span></p>
+    <h3>Show / do</h3>
+    <p>First inspect Settings &gt; Environments &gt; production-demo: required reviewer, branch restriction, and bypass/self-review settings. Run Actions &gt; Release rehearsal &gt; Run workflow on main. The verification job runs before the environment-protected job. Show Waiting before the named human approves.</p>
+    <pre><code>gh workflow run release-rehearsal.yml \
+  --repo beardofedu/copilot-governance-sdlc-demo --ref main</code></pre>
+    <h3>Say</h3>
+    <blockquote>"Merged code and a ready response are not deployment authority. GitHub's environment reviewer gates this job. After approval, our job only writes a SHA-linked evidence artifact; it has no deployment target and no production credentials."</blockquote>
+    <p><strong>Expected evidence:</strong> waiting state, actual approval record, successful job, and release-evidence-&lt;sha&gt; artifact containing the revision and run URL. Review the workflow's main-only condition and seven-day artifact retention.</p>
+    <p><strong>Important:</strong> self-review allowed in a solo demonstration illustrates an interaction, not separation of duties. For separation of duties, use a second reviewer and prevent self-review. An unprotected environment does not count as an approval gate.</p>
+    <details><summary>Fallback</summary><p>Without a reviewer, leave the job waiting and inspect scripts/release-evidence.mjs. Without supported environment protections, describe the configuration gap and the intended boundary. Never call that a completed gated release.</p></details>
+  </section>
+
+  <section id="operate">
+    <p class="time">Stage 8 / 3 minutes including close</p><h2>Operate: preserve evidence and improve the system.</h2>
+    <h3>Show / do</h3>
+    <p>Open docs/incident.md: a synthetic teammate mistook application readiness for release approval. Ask learners to identify containment, evidence, ownership, and prevention. Open the evidence and exception templates.</p>
+    <pre><code>Review docs/incident.md against docs/control-map.md.
+Distinguish application readiness, merge authority, and deployment authority.
+List evidence to preserve, immediate containment, an accountable owner,
+and one preventive improvement. Do not execute a rollback or change settings.</code></pre>
+    <h3>Say</h3>
+    <blockquote>"An incident response is not 'tell the agent to be more careful.' We need a named decision owner, preserved revisions and runs, and a verified control improvement. An exception needs scope, compensating controls, an approver, and expiry."</blockquote>
+    <p><strong>Expected evidence:</strong> issue/PR and SHA, local versus hosted test provenance, deployment review, actual ruleset settings, and explicit unknowns. A reviewed revert PR is a possible human decision, not an automatic agent action.</p>
+    <p><strong>Close:</strong> "Pick one real repository. Name one guidance artifact, one enforced gate, and one evidence source. If you cannot show who owns each, that is the next governance task."</p>
+  </section>
+
+  <section id="optional">
+    <p class="time">Optional extension / 10 minutes</p><h2>Hooks and MCP: extend capability, expose the boundary.</h2>
+    <h3>Hook demonstration</h3>
+    <p>Open .github/hooks/evidence.json and scripts/audit-hook.mjs. On a supported client, perform a harmless read and inspect the resulting ignored log. The deterministic standalone fallback is:</p>
+    <pre><code>printf '%s\n' '{"toolName":"view","toolArgs":{"path":"README.md"}}' \
+  | node scripts/audit-hook.mjs
+cat .demo-evidence/tools.jsonl</code></pre>
+    <blockquote>"The hook logs only tool name and time. It does not store raw arguments, prompts, or results. This repository-owned file and its log are editable, and cloud-job files are ephemeral; neither is a complete or tamper-resistant audit trail."</blockquote>
+    <p>The standalone command demonstrates the script, not client discovery. Managed policy may block repository customizations. For pre-tool blocking hooks, read the current failure semantics: timeouts fail open into normal permissions. Do not turn this metadata hook into a claimed security boundary.</p>
+    <h3>MCP demonstration</h3>
+    <p>Follow <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/mcp.md">the optional client setup</a> after reviewing the server. It is not auto-enabled. The local server offers one tool over static synthetic records, with no network or credentials.</p>
+    <pre><code>Use training-controls/get_control with id merge-review.
+Explain its guidance, then distinguish this static record from
+actual live GitHub settings. Do not claim you checked GitHub.</code></pre>
+    <blockquote>"MCP is an integration protocol, not a trust guarantee. Look at the server code, execution identity, credentials, tool schema, returned data, and network path. A read-only tool description does not sandbox the server process."</blockquote>
+    <p><strong>Expected evidence:</strong> actual tool listing and invocation, a static record, and no fabricated statement about live settings. If using the protocol-only fallback in docs/mcp.md, label it accordingly. Remove the optional client entry after the lab.</p>
+  </section>
+
+  <section id="current">
+    <p class="eyebrow">Product accuracy briefing</p><h2>Keep tomorrow's claims scoped.</h2>
+    <p>Reviewed December 8, 2026 against public GitHub Enterprise Cloud documentation. Preview and client support can change; confirm the target tenant. <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/source-review.md">Full source ledger</a>.</p>
+    <ul>
+      <li><a href="https://blog.github.com/changelog/2026-12-01-deprecation-of-org-model-targeting-rules-preview/">Targeted organization model rules preview</a> ends January 12, 2027: do not build a new governance pattern around it.</li>
+      <li><a href="https://blog.github.com/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/">Review billing default</a> changes December 30, 2026 for organizations without a choice recorded.</li>
+      <li><a href="https://blog.github.com/changelog/2026-12-03-copilot-code-review-dependency-scans/">Dependency vulnerability and license review scans</a> are public preview signals, not substitutes for checks and human decisions.</li>
+      <li><a href="https://blog.github.com/changelog/2026-12-04-copilot-usage-metrics-api-adds-pull-request-activity-to-user-reports/">User PR activity reports</a> and <a href="https://blog.github.com/changelog/2026-12-02-per-model-token-breakdown-in-the-ai-usage-rest-api/">per-model token reporting</a> support usage/cost discussions, not causal individual-productivity scoring.</li>
+    </ul>
+    <p>Cloud firewall coverage does not directly extend to all MCP servers or setup steps. Content exclusion support differs by surface. Cloud-agent review safeguards are not blanket statements about local CLI sessions. Link each material claim to the current official source.</p>
+  </section>
+
+  <section id="reset">
+    <p class="eyebrow">Repeatable, not destructive</p><h2>Reset the demonstration safely.</h2>
+    <p>Stop npm start with Ctrl+C. Close only your temporary demo PRs. Keep main unchanged and protected; use a new branch name from main for the next run. Do not reset someone else's branch or disable a gate to finish on time.</p>
+    <p>Remove optional MCP configuration you added. Review and remove only the known generated files in .demo-evidence/ when no longer needed. Rehearsal artifacts expire after seven days. Revoke any optional test credentials you introduced.</p>
+    <p><strong>Useful companion:</strong> <a href="https://beardofedu.github.io/awesome-copilot-governance/">Awesome Copilot Governance</a> (<a href="https://github.com/beardofedu/awesome-copilot-governance">source repository</a>) provides the broader administrator guide and governance verification suite. It is a community reference, not official product documentation.</p>
+    <button type="button" onclick="window.print()">Print runbook</button>
+  </section>
+</main>
+<footer>Governed SDLC demonstration · Synthetic data only · No production target · Source review December 8, 2026</footer>
+</body>
+</html>

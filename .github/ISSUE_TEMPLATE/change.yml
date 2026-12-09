@@ -1,0 +1,32 @@
+name: Governed change
+description: Propose a reviewable change with acceptance evidence.
+title: "[Change] "
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Intended outcome
+      description: Explain the user-visible behavior and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Include valid, invalid, and unchanged behavior.
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Risk
+      options: ["Standard", "High - production, database, or customer data"]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and human decisions
+      description: Tests, reviewer, release approver, rollback, and unavailable evidence.
+    validations:
+      required: true

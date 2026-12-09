@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "node scripts/audit-hook.mjs",
+        "powershell": "node scripts/audit-hook.mjs",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

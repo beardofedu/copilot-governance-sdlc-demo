@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Governed release lab</title>
+  <style>
+    :root{color-scheme:dark;font:17px/1.6 system-ui;background:#0d1117;color:#e6edf3}
+    body{max-width:1000px;margin:auto;padding:2rem}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.1}
+    .label,a{color:#79c0ff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+    form,section{border:1px solid #484f58;border-radius:12px;padding:1.5rem;background:#161b22}
+    label{display:block;margin:1rem 0}input[type=text],select{display:block;box-sizing:border-box;width:100%;padding:.7rem;background:#0d1117;color:inherit;border:1px solid #8b949e;border-radius:6px}
+    button{background:#238636;color:white;padding:.8rem 1.2rem;border:1px solid #3fb950;border-radius:6px;font:inherit;cursor:pointer}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere}#error{color:#ffa198}small{color:#b1bac4}
+    :focus-visible{outline:3px solid #79c0ff;outline-offset:3px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <p class="label">COPILOT GOVERNANCE / SYNTHETIC SDLC LAB</p>
+  <h1>Ship with evidence.<br>Not assumptions.</h1>
+  <p>Evaluate an illustrative change policy, then show how real repository controls enforce the delivery path.</p>
+  <p><strong>Training only:</strong> no real customer data, no production deployment, no GitHub settings changed.</p>
+  <div class="grid">
+    <form id="assessment">
+      <h2>Propose a change</h2>
+      <label>Change title <input name="title" type="text" required maxlength="120" value="Improve release readiness"></label>
+      <label>Target environment <select name="environment"><option value="staging">Staging</option><option value="production">Production (simulated)</option></select></label>
+      <label><input name="databaseMigration" type="checkbox"> Changes the database</label>
+      <label><input name="customerData" type="checkbox"> Touches a customer-data path (synthetic)</label>
+      <button>Evaluate policy</button>
+      <p id="error" role="alert"></p>
+    </form>
+    <section aria-labelledby="result-heading">
+      <h2 id="result-heading">Evidence to discuss</h2>
+      <pre id="result" aria-live="polite">Submit a change to compare standard and high-risk requirements.</pre>
+      <small>Application policy output is not proof of an active ruleset or environment gate.</small>
+    </section>
+  </div>
+  <p><a href="https://beardofedu.github.io/copilot-governance-sdlc-demo/">Presenter runbook</a> / <a href="https://github.com/beardofedu/awesome-copilot-governance">Administrator reference</a></p>
+  <script>
+    document.getElementById("assessment").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const error = document.getElementById("error");
+      const result = document.getElementById("result");
+      error.textContent = "";
+      result.textContent = "Evaluating...";
+      try {
+        const response = await fetch("/api/assessments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: form.elements.title.value,
+            environment: form.elements.environment.value,
+            databaseMigration: form.elements.databaseMigration.checked,
+            customerData: form.elements.customerData.checked
+          })
+        });
+        const value = await response.json();
+        if (!response.ok) throw new Error(value.error);
+        result.textContent = JSON.stringify(value, null, 2);
+      } catch (failure) {
+        result.textContent = "No assessment is available.";
+        error.textContent = failure.message;
+      }
+    });
+  </script>
+</body>
+</html>
