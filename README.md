@@ -10,6 +10,11 @@ and incident learning. No real data, cloud account, API credential, or npm depen
 [Training course](https://beardofedu.github.io/copilot-governance-practices-training/) |
 [Awesome Copilot Governance](https://github.com/beardofedu/awesome-copilot-governance)
 
+![One change across the SDLC. Plan: planner agent (Copilot guidance), issue form (evidence). Code: Copilot instructions, implementer agent, skills (guidance). Integrate: read-only MCP (guidance), tool hook log (evidence). Verify: required CI checks and CodeQL (GitHub enforcement), reviewer agent (guidance). Merge: ruleset, CODEOWNERS, human approval (enforcement). Release: protected environment, required reviewer (enforcement). Operate: incident review, evidence and expiry (evidence).](docs/images/sdlc-controls.png)
+
+Purple items guide Copilot's behavior, green items are GitHub settings that block an action
+until satisfied, and blue items produce evidence. The table below maps each stage to the files to open.
+
 ## Five-minute start
 
 ```bash
