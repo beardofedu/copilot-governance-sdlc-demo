@@ -346,16 +346,16 @@ cat .demo-evidence/tools.jsonl</code></pre>
     <h3>MCP demonstration</h3>
     <ol class="steps">
       <li><strong>Review before enabling.</strong> Open <code>tools/control-catalog.mjs</code> and <code>fixtures/controls.json</code>. Show that the server offers one tool, <code>get_control</code>, over static records, with no network calls or credentials.</li>
-      <li><strong>Enable it locally</strong> by following <code>docs/mcp.md</code> for your client. Merge the entry into your existing configuration; do not overwrite it. Approve the server start only after the review in step 1.</li>
+      <li><strong>Enable it locally</strong> by following <code>docs/mcp.md</code> for your client. Record whether the configuration file and any entry you will change already exist, so you can restore them afterward. Merge the entry into your existing configuration; do not overwrite it. Approve the server start only after the review in step 1.</li>
       <li><strong>Show the tool list,</strong> then paste the prompt below. Point at the tool name, the input <code>{"id": "merge-review"}</code>, and the returned record.</li>
-      <li><strong>Ask the ownership questions</strong> from the <em>Say</em> line, then remove the configuration entry when the lab ends.</li>
+      <li><strong>Ask the ownership questions</strong> from the <em>Say</em> line, then undo the demo configuration when the lab ends as described in <a href="#reset">Reset</a>.</li>
     </ol>
     <p>Setup details: <a href="https://github.com/beardofedu/copilot-governance-sdlc-demo/blob/main/docs/mcp.md">the optional client setup</a>. The server is not auto-enabled.</p>
     <pre><code>Use training-controls/get_control with id merge-review.
 Explain its guidance, then distinguish this static record from
 actual live GitHub settings. Do not claim you checked GitHub.</code></pre>
     <blockquote>"MCP is an integration protocol, not a trust guarantee. Look at the server code, execution identity, credentials, tool schema, returned data, and network path. A read-only tool description does not sandbox the server process."</blockquote>
-    <p><strong>Expected evidence:</strong> actual tool listing and invocation, a static record, and no fabricated statement about live settings. If using the protocol-only fallback in docs/mcp.md, label it accordingly. Remove the optional client entry after the lab.</p>
+    <p><strong>Expected evidence:</strong> actual tool listing and invocation, a static record, and no fabricated statement about live settings. If using the protocol-only fallback in docs/mcp.md, label it accordingly. Undo the optional client configuration after the lab.</p>
   </section>
 
   <section id="current">
@@ -374,15 +374,15 @@ actual live GitHub settings. Do not claim you checked GitHub.</code></pre>
     <p class="eyebrow">Repeatable, not destructive</p><h2>Reset the demonstration safely.</h2>
     <ol class="steps">
       <li>In terminal 1, stop <code>npm start</code> with Ctrl+C.</li>
+      <li>Before checking for a clean tree, undo the optional MCP configuration you added. Preserve existing settings and restore any entry you changed. For VS Code, remove <code>.vscode/mcp.json</code> only if you created it solely for this demo and it contains no other settings; otherwise keep the file and its existing settings. If a pre-existing untracked configuration still makes the tree dirty, stop and resolve that separately without deleting or committing someone else's settings.</li>
       <li>In terminal 2, while still on your demo branch, inspect <code>git status --short</code>, <code>git diff</code>, and <code>git diff --cached</code>. Review any untracked files too. If work is unfinished (including the failing test or partial implementation after a timeout), stage only the intended demo files and commit a snapshot on that branch, clearly labeled as unfinished. Retain the branch; a snapshot is preservation, not a claim that verification passes. If you cannot preserve the work, stop rather than switching branches or discarding it.</li>
       <li>Once <code>git status --short</code> prints nothing on the demo branch, return to <code>main</code> with <code>git switch main</code>. Run <code>git status --short</code> again and confirm it prints nothing, then run <code>npm run verify</code> to confirm the baseline passes. If either check fails, stop and investigate before the next rehearsal; do not reset or discard files to hide the problem.</li>
       <li>Close only the temporary demo PRs you opened. Delete only your own demo branches, locally and on GitHub, after closing their PRs and deciding their saved work is no longer needed. Keep branches holding unfinished work. Do not merge the demo feature into <code>main</code>; the next run needs to start from the missing feature.</li>
-      <li>Remove any optional MCP entry you added to your client configuration.</li>
       <li>Delete only the known generated files in <code>.demo-evidence/</code> (for example <code>tools.jsonl</code>). The folder is git-ignored, so nothing there is committed.</li>
       <li>Confirm the ruleset and environment protections are still on, so the next presenter starts from the same baseline.</li>
     </ol>
     <p>Keep main unchanged and protected; use a new branch name from main for the next run. Do not reset someone else's branch or disable a gate to finish on time.</p>
-    <p>Remove optional MCP configuration you added. Review and remove only the known generated files in .demo-evidence/ when no longer needed. Rehearsal artifacts expire after seven days. Revoke any optional test credentials you introduced.</p>
+    <p>Review and remove only the known generated files in .demo-evidence/ when no longer needed. Rehearsal artifacts expire after seven days. Revoke any optional test credentials you introduced.</p>
     <p><strong>Useful companion:</strong> <a href="https://beardofedu.github.io/awesome-copilot-governance/">Awesome Copilot Governance</a> (<a href="https://github.com/beardofedu/awesome-copilot-governance">source repository</a>) provides the broader administrator guide and governance verification suite. It is a community reference, not official product documentation.</p>
     <button type="button" onclick="window.print()">Print runbook</button>
   </section>
